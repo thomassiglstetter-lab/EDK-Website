@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import { getSiteData, setSiteData } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/auth";
+import { safeHref } from "@/lib/security";
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "hero-stats.json");
 
@@ -96,6 +98,8 @@ export async function GET() {
 
 // PUT: update hero stats (expects array of 3 stats)
 export async function PUT(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
 
@@ -114,7 +118,7 @@ export async function PUT(req: NextRequest) {
         : idx === 1
         ? "white"
         : "azure",
-      link: typeof item.link === "string" ? item.link.trim() : "",
+      link: typeof item.link === "string" ? safeHref(item.link.trim(), "") : "",
     }));
 
     await saveHeroStats(cleanedStats);

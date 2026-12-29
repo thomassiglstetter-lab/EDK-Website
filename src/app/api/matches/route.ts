@@ -1,14 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getMatchesData, parseGermanDate } from "@/lib/nuliga";
 import { syncAllNuLigaData, getSyncStatusAsync, AUTO_SYNC_THRESHOLD_MS } from "@/lib/sync";
+import { isAdminAuthenticated, requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const forceSync = searchParams.get("sync") === "true";
+    const forceSync = searchParams.get("sync") === "true" && isAdminAuthenticated(request);
 
     // Check freshness: if older than threshold (30m) or empty, automatically sync now
     const currentStatus = await getSyncStatusAsync();
@@ -79,7 +80,9 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST() {
+export async function POST(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const result = await syncAllNuLigaData(true);
     const syncStatus = await getSyncStatusAsync();

@@ -3,6 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 
 import { getSiteData, setSiteData } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/auth";
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "news.json");
 
@@ -73,6 +74,8 @@ export async function GET() {
 
 // POST: create new article
 export async function POST(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const { title, category, excerpt, content, image, readTime } = body;
@@ -125,6 +128,8 @@ export async function POST(req: NextRequest) {
 
 // PUT: update existing article
 export async function PUT(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const { id, title, category, excerpt, content, image, date, readTime } = body;
@@ -172,6 +177,8 @@ export async function PUT(req: NextRequest) {
 
 // DELETE: remove article
 export async function DELETE(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

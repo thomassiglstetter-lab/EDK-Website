@@ -4,6 +4,8 @@ import path from "path";
 import { syncLeagueTable } from "@/lib/tables";
 
 import { getSiteData, setSiteData } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/auth";
+import { isAllowedNuLigaUrl, safeHref } from "@/lib/security";
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "teams.json");
 
@@ -101,6 +103,8 @@ export async function GET() {
 
 // POST: create new team
 export async function POST(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const {
@@ -150,7 +154,7 @@ export async function POST(req: NextRequest) {
       image: image || `/teams/${slug}.jpg`,
       showImage: showImage !== undefined ? Boolean(showImage) : true,
       portrait: portrait ? portrait.trim() : "",
-      groupUrl: groupUrl ? groupUrl.trim() : "",
+      groupUrl: groupUrl && isAllowedNuLigaUrl(groupUrl.trim()) ? groupUrl.trim() : "",
       nuligaCategory: nuligaCategory ? nuligaCategory.trim() : name.trim(),
       hallId: hallId || "hall-260180",
       coachContact: coachContact || {
@@ -159,9 +163,11 @@ export async function POST(req: NextRequest) {
         email: (coaches && coaches[0]?.email) || "trainer@handballeintracht.de",
         phone: (coaches && coaches[0]?.phone) || "",
       },
-      socialMedia: socialMedia || {
-        instagram: "https://www.instagram.com/handballeintracht/",
-      },
+      socialMedia: socialMedia
+        ? { instagram: safeHref(socialMedia.instagram, "") }
+        : {
+            instagram: "https://www.instagram.com/handballeintracht/",
+          },
     };
 
     teams.push(newTeam);
@@ -186,6 +192,8 @@ export async function POST(req: NextRequest) {
 
 // PUT: update existing team
 export async function PUT(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const {
@@ -240,7 +248,7 @@ export async function PUT(req: NextRequest) {
       image: image !== undefined ? image.trim() : current.image,
       showImage: showImage !== undefined ? Boolean(showImage) : (current.showImage !== undefined ? current.showImage : true),
       portrait: portrait !== undefined ? portrait.trim() : current.portrait,
-      groupUrl: groupUrl !== undefined ? groupUrl.trim() : current.groupUrl,
+      groupUrl: groupUrl !== undefined ? (groupUrl.trim() && isAllowedNuLigaUrl(groupUrl.trim()) ? groupUrl.trim() : "") : current.groupUrl,
       nuligaCategory: nuligaCategory !== undefined ? nuligaCategory.trim() : current.nuligaCategory,
       hallId: hallId !== undefined ? hallId : current.hallId,
       coachContact: coachContact !== undefined ? coachContact : current.coachContact,
@@ -269,6 +277,8 @@ export async function PUT(req: NextRequest) {
 
 // DELETE: delete team
 export async function DELETE(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

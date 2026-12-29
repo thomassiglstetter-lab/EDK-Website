@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import HeroCrest3D from "./HeroCrest3D";
 import initialHeroStats from "@/data/hero-stats.json";
+import { safeHref } from "@/lib/security";
 
 interface HeroStatItem {
   id: string;
@@ -73,43 +74,33 @@ export default function HeroContent() {
             zIndex: 2,
           }}
         >
-          {/* Hero Title - Bold, high-contrast typography */}
+          {/* Hero Title - Confident editorial sports typography without neon halos */}
           <h1
             style={{
               fontSize: "clamp(2.8rem, 5.2vw, 4.8rem)",
               fontWeight: 700,
-              lineHeight: 1.04,
-              letterSpacing: "-0.035em",
-              marginBottom: "22px",
+              lineHeight: 1.05,
+              letterSpacing: "-0.03em",
+              marginBottom: "20px",
               color: "#FFFFFF",
-              textShadow:
-                "0 4px 28px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(0, 0, 0, 0.8)",
+              textShadow: "0 2px 16px rgba(0, 0, 0, 0.75)",
             }}
           >
             Gemeinschaft. <br />
             Leidenschaft. <br />
-            <span
-              style={{
-                color: "#FFFFFF",
-                textShadow:
-                  "0 4px 32px rgba(0, 0, 0, 0.95), 0 0 24px rgba(72, 156, 216, 0.45)",
-              }}
-            >
-              Eintracht.
-            </span>
+            <span>Eintracht.</span>
           </h1>
 
           {/* Subtitle with High Contrast & Readability */}
           <p
             style={{
-              fontSize: "clamp(1.05rem, 1.35vw, 1.25rem)",
-              lineHeight: 1.62,
-              color: "#E2E8F0",
-              marginBottom: "36px",
+              fontSize: "clamp(1.05rem, 1.3vw, 1.2rem)",
+              lineHeight: 1.6,
+              color: "#CBD5E1",
+              marginBottom: "32px",
               fontWeight: 400,
               maxWidth: "540px",
-              textShadow:
-                "0 2px 14px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)",
+              textShadow: "0 1px 8px rgba(0, 0, 0, 0.7)",
             }}
           >
             Die Spielgemeinschaft aus TSV Dachau 1865 und TSV Eintracht Karlsfeld.
@@ -117,28 +108,28 @@ export default function HeroContent() {
             Zusammenhalt im Münchner Norden.
           </p>
 
-          {/* Stats Strip - Dynamic tiles with crisp typography & solid backdrop */}
+          {/* Stats Strip - Refined Apple-grade tiles with dignified accent marks */}
           <div
             className="hero-stats-grid"
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "14px",
+              gap: "12px",
               maxWidth: "520px",
               pointerEvents: "auto",
             }}
           >
             {stats.map((stat, idx) => {
-              const borderTopColor =
+              const accentColor =
                 stat.accent === "crimson"
                   ? "var(--color-crimson)"
                   : stat.accent === "azure"
-                  ? "var(--color-azure)"
+                  ? "var(--color-azure-bright)"
                   : stat.accent === "gold"
                   ? "#F59E0B"
                   : stat.accent === "emerald"
                   ? "#10B981"
-                  : "rgba(255, 255, 255, 0.45)";
+                  : "rgba(255, 255, 255, 0.5)";
 
               const cardContent = (
                 <>
@@ -150,18 +141,16 @@ export default function HeroContent() {
                       color: "#FFFFFF",
                       lineHeight: 1,
                       marginBottom: "6px",
-                      textShadow: "0 2px 8px rgba(0,0,0,0.5)",
+                      letterSpacing: "-0.02em",
                     }}
                   >
                     {stat.value}
                   </div>
                   <div
                     style={{
-                      fontSize: "0.78rem",
-                      color: "#CBD5E1",
+                      fontSize: "0.8rem",
+                      color: "#94A3B8",
                       fontWeight: 500,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
                       lineHeight: 1.25,
                     }}
                   >
@@ -172,33 +161,34 @@ export default function HeroContent() {
 
               const cardStyle: React.CSSProperties = {
                 padding: "16px 18px",
-                borderRadius: "var(--radius-md)",
-                background: "rgba(11, 15, 23, 0.90)",
+                borderRadius: "14px",
+                background: "rgba(14, 19, 31, 0.78)",
                 backdropFilter: "blur(20px)",
-                border: "1px solid rgba(255, 255, 255, 0.1)",
-                borderTop: `3px solid ${borderTopColor}`,
-                boxShadow: "0 10px 30px rgba(0, 0, 0, 0.6)",
-                transitionDelay: `${(idx + 1) * 0.1}s`,
+                WebkitBackdropFilter: "blur(20px)",
+                border: "1px solid rgba(255, 255, 255, 0.08)",
+                borderLeft: `2.5px solid ${accentColor}`,
+                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.35)",
+                transitionDelay: `${(idx + 1) * 0.05}s`,
                 display: "block",
                 textDecoration: "none",
                 cursor: stat.link ? "pointer" : "default",
-                transition: "all 0.2s ease",
+                transition: "all 0.2s var(--transition-smooth)",
               };
 
-              if (stat.link) {
+              if (stat.link && safeHref(stat.link, "") !== "") {
                 return (
                   <a
                     key={stat.id || idx}
-                    href={stat.link}
+                    href={safeHref(stat.link, "#")}
                     className={`reveal-3d-card ${isRevealed ? "is-revealed" : ""}`}
                     style={cardStyle}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = "translateY(-3px)";
-                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.25)";
+                      e.currentTarget.style.transform = "translateY(-2px)";
+                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.16)";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.transform = "none";
-                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)";
+                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
                     }}
                   >
                     {cardContent}
@@ -237,48 +227,52 @@ export default function HeroContent() {
         </div>
       </div>
 
-      {/* Apple-Style Scroll Down Cue & Animation */}
+      {/* Apple-Style Minimal Scroll Cue */}
       <a
         href="#news"
         onClick={handleScrollToNews}
         className={`apple-scroll-cue ${isRevealed ? "is-revealed" : ""}`}
         style={{
           position: "absolute",
-          bottom: "28px",
+          bottom: "32px",
           left: "50%",
-          transform: isRevealed ? "translateX(-50%) translateY(0)" : "translateX(-50%) translateY(20px)",
+          transform: isRevealed ? "translateX(-50%) translateY(0)" : "translateX(-50%) translateY(16px)",
           opacity: isRevealed ? 1 : 0,
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
-          gap: "10px",
+          gap: "8px",
+          padding: "8px 18px",
+          borderRadius: "var(--radius-full)",
+          background: "rgba(255, 255, 255, 0.06)",
+          border: "1px solid rgba(255, 255, 255, 0.1)",
+          backdropFilter: "blur(16px)",
+          WebkitBackdropFilter: "blur(16px)",
+          color: "#94A3B8",
+          fontSize: "0.8rem",
+          fontWeight: 500,
           textDecoration: "none",
           pointerEvents: "auto",
           cursor: "pointer",
           zIndex: 20,
-          transition: "opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
+          transition: "all 0.25s var(--transition-smooth)",
+          boxShadow: "0 4px 16px rgba(0, 0, 0, 0.25)",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.color = "#FFFFFF";
+          e.currentTarget.style.background = "rgba(255, 255, 255, 0.1)";
+          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.18)";
+          e.currentTarget.style.transform = "translateX(-50%) translateY(-2px)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.color = "#94A3B8";
+          e.currentTarget.style.background = "rgba(255, 255, 255, 0.06)";
+          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)";
+          e.currentTarget.style.transform = "translateX(-50%) translateY(0)";
         }}
         aria-label="Nach unten scrollen zu News"
       >
-        <div className="apple-mouse-pill">
-          <div className="apple-wheel-dot" />
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "4px",
-            color: "#CBD5E1",
-            fontSize: "0.72rem",
-            fontWeight: 600,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
-          }}
-        >
-          <span>Scrollen</span>
-          <ChevronDown size={13} className="apple-chevron" />
-        </div>
+        <span>Aktuelles entdecken</span>
+        <ChevronDown size={14} />
       </a>
 
       <style jsx>{`

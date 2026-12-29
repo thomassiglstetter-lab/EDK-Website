@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Handshake, ChevronRight, ExternalLink } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { safeHref } from "@/lib/security";
 
 interface Sponsor {
   id?: string;
@@ -172,9 +173,9 @@ export default function SponsorsSection() {
     return (
       <a
         key={key}
-        href={sponsor.url || "#partner"}
-        target={sponsor.url ? "_blank" : undefined}
-        rel={sponsor.url ? "noopener noreferrer" : undefined}
+        href={safeHref(sponsor.url, "#partner")}
+        target={sponsor.url && safeHref(sponsor.url, "") !== "" ? "_blank" : undefined}
+        rel={sponsor.url && safeHref(sponsor.url, "") !== "" ? "noopener noreferrer" : undefined}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         className={`sponsor-card ${isWhiteBg ? "has-white-bg" : ""} ${isSingleSponsor ? "single-runner-card" : ""} ${isStatic ? "is-static-card" : ""}`}
@@ -321,34 +322,20 @@ export default function SponsorsSection() {
         }}
       >
         <div>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              color: "var(--color-azure-bright)",
-              fontSize: "0.82rem",
-              fontWeight: 600,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: "14px",
-            }}
-          >
-            <Handshake size={15} />
-            <span>Partner &amp; Sponsoren</span>
-          </div>
-
           <h2
             style={{
-              fontSize: "clamp(1.8rem, 3vw, 2.4rem)",
+              fontSize: "clamp(2rem, 3.5vw, 2.75rem)",
               fontWeight: 700,
-              lineHeight: 1.1,
+              lineHeight: 1.15,
               color: "#FFFFFF",
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.025em",
             }}
           >
-            Gemeinsam für den Handballsport.
+            Partner &amp; Sponsoren
           </h2>
+          <p style={{ color: "#94A3B8", fontSize: "1rem", marginTop: "10px", lineHeight: 1.6 }}>
+            Gemeinsam für den Handballsport und starke Jugendarbeit in Dachau &amp; Karlsfeld.
+          </p>
         </div>
 
         <a

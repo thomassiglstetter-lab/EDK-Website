@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import { getSiteData, setSiteData } from "@/lib/supabase";
+import { isAdminAuthenticated, requireAdmin } from "@/lib/auth";
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "contact.json");
 const MESSAGES_FILE = path.join(process.cwd(), "src", "data", "contact-messages.json");
@@ -134,25 +135,62 @@ async function saveMessages(messages: ContactMessage[]): Promise<boolean> {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// GET: returns contact settings, categories, and messages
-export async function GET() {
+// GET: returns public contact categories to everyone; full settings & messages only to authenticated admins
+export async function GET(req: NextRequest) {
   const settings = await getContactSettings();
+  const cacheHeaders = {
+    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+    Pragma: "no-cache",
+    Expires: "0",
+  };
+
+  if (!isAdminAuthenticated(req)) {
+    const publicCategories = (settings.categories || [])
+      .filter((c) => c.active !== false)
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        description: c.description || "",
+        active: c.active !== false,
+      }));
+    return NextResponse.json(
+      {
+        generalEmail: settings.generalEmail,
+        categories: publicCategories,
+      },
+      { headers: cacheHeaders }
+    );
+  }
+
   const messages = await getMessages();
+  const maskedSmtp = settings.smtp
+    ? {
+        host: settings.smtp.host || "",
+        port: settings.smtp.port || 587,
+        secure: Boolean(settings.smtp.secure),
+        user: settings.smtp.user || "",
+        password: "",
+        hasPassword: Boolean(settings.smtp.password),
+        fromEmail: settings.smtp.fromEmail || "kontakt@handballeintracht.de",
+        fromName: settings.smtp.fromName || "Eintracht Dachau-Karlsfeld Handball",
+      }
+    : undefined;
 
   return NextResponse.json(
-    { ...settings, messages },
     {
-      headers: {
-        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-        Pragma: "no-cache",
-        Expires: "0",
-      },
-    }
+      generalEmail: settings.generalEmail,
+      categories: settings.categories,
+      smtp: maskedSmtp,
+      messages,
+    },
+    { headers: cacheHeaders }
   );
 }
 
 // POST: Add new category or update whole settings
 export async function POST(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const settings = await getContactSettings();
@@ -204,23 +242,33 @@ export async function POST(req: NextRequest) {
 
 // PUT: Update existing category, general settings, SMTP or message status
 export async function PUT(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
 
-    // 1. Update SMTP Settings
+    // 1. Update SMTP Settings (preserve existing password if left blank)
     if (body.action === "updateSmtp") {
       const settings = await getContactSettings();
+      const submittedPass = typeof body.smtp?.password === "string" ? body.smtp.password : "";
       settings.smtp = {
         host: body.smtp?.host ? body.smtp.host.trim() : "",
         port: Number(body.smtp?.port) || 587,
         secure: Boolean(body.smtp?.secure),
         user: body.smtp?.user ? body.smtp.user.trim() : "",
-        password: body.smtp?.password !== undefined ? body.smtp.password : (settings.smtp?.password || ""),
+        password: submittedPass.length > 0 ? submittedPass : (settings.smtp?.password || ""),
         fromEmail: body.smtp?.fromEmail ? body.smtp.fromEmail.trim() : "kontakt@handballeintracht.de",
         fromName: body.smtp?.fromName ? body.smtp.fromName.trim() : "Eintracht Dachau-Karlsfeld Handball",
       };
       await saveContactSettings(settings);
-      return NextResponse.json({ success: true, smtp: settings.smtp });
+      return NextResponse.json({
+        success: true,
+        smtp: {
+          ...settings.smtp,
+          password: "",
+          hasPassword: Boolean(settings.smtp.password),
+        },
+      });
     }
 
     // 2. Mark Message Read / Unread
@@ -276,6 +324,8 @@ export async function PUT(req: NextRequest) {
 
 // DELETE: Delete a category or message
 export async function DELETE(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const { searchParams } = new URL(req.url);
     const messageId = searchParams.get("messageId");

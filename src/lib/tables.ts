@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getSiteData, setSiteData } from "@/lib/supabase";
+import { isAllowedNuLigaUrl } from "@/lib/security";
 
 export interface LeagueTableRow {
   rank: number;
@@ -98,7 +99,8 @@ export async function getAllLeagueTables(): Promise<Record<string, LeagueTableDa
 }
 
 export async function syncLeagueTable(slug: string, groupUrl: string): Promise<LeagueTableData | null> {
-  if (!groupUrl || !groupUrl.startsWith("http")) {
+  if (!groupUrl || !isAllowedNuLigaUrl(groupUrl)) {
+    console.warn(`[Security] Blocked disallowed nuLiga table URL: ${groupUrl}`);
     return null;
   }
 

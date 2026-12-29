@@ -3,6 +3,8 @@ import fs from "fs/promises";
 import path from "path";
 
 import { getSiteData, setSiteData } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/auth";
+import { safeHref } from "@/lib/security";
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "sponsors.json");
 
@@ -71,6 +73,8 @@ export async function GET() {
 
 // POST: create new sponsor
 export async function POST(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const { name, tier, url, logo, fit, scale, bg } = body;
@@ -88,8 +92,8 @@ export async function POST(req: NextRequest) {
       id: "sp-" + Date.now().toString(),
       name: name.trim(),
       tier: (tier as SponsorTier) || "none",
-      url: url ? url.trim() : "",
-      logo: logo ? logo.trim() : "",
+      url: url ? safeHref(url.trim(), "") : "",
+      logo: logo ? safeHref(logo.trim(), "") : "",
       fit: fit || "contain",
       scale: typeof scale === "number" ? scale : 1.0,
       bg: bg === "white" ? "white" : "transparent",
@@ -107,6 +111,8 @@ export async function POST(req: NextRequest) {
 
 // PUT: update existing sponsor
 export async function PUT(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const { id, name, tier, url, logo, fit, scale, bg } = body;
@@ -126,8 +132,8 @@ export async function PUT(req: NextRequest) {
       ...sponsors[index],
       name: name !== undefined ? name.trim() : sponsors[index].name,
       tier: tier !== undefined ? tier : sponsors[index].tier,
-      url: url !== undefined ? url.trim() : sponsors[index].url,
-      logo: logo !== undefined ? logo.trim() : sponsors[index].logo,
+      url: url !== undefined ? safeHref(url.trim(), "") : sponsors[index].url,
+      logo: logo !== undefined ? safeHref(logo.trim(), "") : sponsors[index].logo,
       fit: fit !== undefined ? fit : sponsors[index].fit || "contain",
       scale: scale !== undefined ? scale : sponsors[index].scale || 1.0,
       bg: bg !== undefined ? bg : sponsors[index].bg || "transparent",
@@ -145,6 +151,8 @@ export async function PUT(req: NextRequest) {
 
 // DELETE: delete sponsor
 export async function DELETE(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

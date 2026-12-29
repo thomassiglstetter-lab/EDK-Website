@@ -3,6 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 
 import { getSiteData, setSiteData } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/auth";
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "reports.json");
 
@@ -83,6 +84,8 @@ export async function GET(req: NextRequest) {
 
 // POST: create new match report
 export async function POST(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const {
@@ -148,6 +151,8 @@ export async function POST(req: NextRequest) {
 
 // PUT: update existing match report
 export async function PUT(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const {
@@ -208,6 +213,8 @@ export async function PUT(req: NextRequest) {
 
 // DELETE: remove match report
 export async function DELETE(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

@@ -157,6 +157,7 @@ export interface SmtpConfig {
   secure: boolean;
   user: string;
   password?: string;
+  hasPassword?: boolean;
   fromEmail: string;
   fromName: string;
 }
@@ -180,11 +181,11 @@ export function updateSponsorsCacheAndNotify(next: any[]) {
   } catch {}
 }
 
-const DEFAULT_PIN = "eintracht2026";
-
 export default function AdminPage() {
-  // Authentication State
+  // Authentication State (server-verified HttpOnly session cookie)
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authChecking, setAuthChecking] = useState<boolean>(true);
+  const [authSubmitting, setAuthSubmitting] = useState<boolean>(false);
   const [pinInput, setPinInput] = useState<string>("");
   const [authError, setAuthError] = useState<string>("");
 
@@ -470,12 +471,18 @@ export default function AdminPage() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  // Check Local Storage on Mount
+  // Verify server-side session cookie on mount
   useEffect(() => {
-    const storedAuth = sessionStorage.getItem("eintracht_admin_auth");
-    if (storedAuth === "true") {
-      setIsAuthenticated(true);
-    }
+    fetch("/api/admin/auth", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        setIsAuthenticated(Boolean(data?.authenticated));
+        if (data && data.configured === false) {
+          setAuthError("ADMIN_PASSCODE ist auf dem Server noch nicht konfiguriert.");
+        }
+      })
+      .catch(() => setIsAuthenticated(false))
+      .finally(() => setAuthChecking(false));
   }, []);
 
   // Fetch Data on Authenticated
@@ -651,21 +658,38 @@ export default function AdminPage() {
       });
   }, [isAuthenticated]);
 
-  // Handle Login
-  const handleLogin = (e: React.FormEvent) => {
+  // Handle Login (server-verified HttpOnly cookie)
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === DEFAULT_PIN) {
-      setIsAuthenticated(true);
-      sessionStorage.setItem("eintracht_admin_auth", "true");
-      setAuthError("");
-    } else {
-      setAuthError("Ungültiger Passcode. Bitte erneut versuchen.");
+    if (!pinInput.trim() || authSubmitting) return;
+    setAuthSubmitting(true);
+    setAuthError("");
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: pinInput.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.authenticated) {
+        setIsAuthenticated(true);
+        setPinInput("");
+        setAuthError("");
+      } else {
+        setAuthError(data?.error || "Ungültiger Passcode. Bitte erneut versuchen.");
+      }
+    } catch {
+      setAuthError("Netzwerkfehler beim Anmelden. Bitte erneut versuchen.");
+    } finally {
+      setAuthSubmitting(false);
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/auth", { method: "DELETE" });
+    } catch {}
     setIsAuthenticated(false);
-    sessionStorage.removeItem("eintracht_admin_auth");
     setPinInput("");
   };
 
@@ -1849,6 +1873,13 @@ export default function AdminPage() {
       });
       const json = await res.json();
       if (res.ok && json.success) {
+        if (json.smtp) {
+          setSmtpConfig((prev) => ({
+            ...prev,
+            ...json.smtp,
+            password: "",
+          }));
+        }
         showToast("SMTP-Einstellungen erfolgreich gespeichert!");
       } else {
         showToast(json.error || "Fehler beim Speichern der SMTP-Einstellungen.", "error");
@@ -5924,7 +5955,11 @@ export default function AdminPage() {
                           type={showSmtpPassword ? "text" : "password"}
                           value={smtpConfig.password || ""}
                           onChange={(e) => setSmtpConfig({ ...smtpConfig, password: e.target.value })}
-                          placeholder="Passwort oder App-Passwort"
+                          placeholder={
+                            smtpConfig.hasPassword
+                              ? "Gespeichert (leer lassen zum Behalten)"
+                              : "Passwort oder App-Passwort"
+                          }
                           style={{
                             width: "100%",
                             padding: "11px 42px 11px 14px",

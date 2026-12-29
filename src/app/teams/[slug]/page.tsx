@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { safeHref } from "@/lib/security";
 import {
   ArrowLeft,
   Calendar,
@@ -303,9 +304,9 @@ export default async function TeamDetailPage({
                 <ChevronRight size={14} />
               </Link>
 
-              {team.socialMedia?.instagram && (
+              {team.socialMedia?.instagram && safeHref(team.socialMedia.instagram, "") !== "" && (
                 <a
-                  href={team.socialMedia.instagram}
+                  href={safeHref(team.socialMedia.instagram, "#")}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -329,9 +330,9 @@ export default async function TeamDetailPage({
                 </a>
               )}
 
-              {team.groupUrl && (
+              {team.groupUrl && safeHref(team.groupUrl, "") !== "" && (
                 <a
-                  href={team.groupUrl}
+                  href={safeHref(team.groupUrl, "#")}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -993,9 +994,9 @@ export default async function TeamDetailPage({
               </h2>
             </div>
 
-            {team.groupUrl && (
+            {team.groupUrl && safeHref(team.groupUrl, "") !== "" && (
               <a
-                href={team.groupUrl}
+                href={safeHref(team.groupUrl, "#")}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
