@@ -9,6 +9,7 @@ import hallsData from "@/data/halls.json";
 export default function Footer() {
   return (
     <footer
+      className="site-footer"
       style={{
         position: "relative",
         zIndex: 10,
@@ -18,11 +19,12 @@ export default function Footer() {
       }}
     >
       <div
+        className="footer-grid"
         style={{
           maxWidth: "1280px",
           margin: "0 auto",
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
           gap: "48px",
           marginBottom: "60px",
         }}
@@ -50,12 +52,11 @@ export default function Footer() {
           <div style={{ marginTop: "22px" }}>
             <div
               style={{
-                fontSize: "0.76rem",
-                color: "#94A3B8",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                marginBottom: "10px",
+                fontSize: "0.85rem",
+                color: "#E2E8F0",
+                marginBottom: "12px",
                 fontWeight: 600,
+                letterSpacing: "-0.01em",
               }}
             >
               Social Media &amp; Community
@@ -137,10 +138,9 @@ export default function Footer() {
         {/* Col 2: Offizielle Spielorte & Hallen (nuLiga) */}
         <div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
-            <h4 style={{ fontSize: "0.95rem", color: "#fff", textTransform: "uppercase", letterSpacing: "0.08em", margin: 0 }}>
-              Spielorte & Hallen
+            <h4 style={{ fontSize: "0.95rem", color: "#FFFFFF", fontWeight: 600, letterSpacing: "-0.01em", margin: 0 }}>
+              Spielorte &amp; Hallen
             </h4>
-
           </div>
           
           <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "12px", fontSize: "0.86rem", color: "var(--color-text-dim)", padding: 0, margin: 0 }}>
@@ -216,8 +216,8 @@ export default function Footer() {
 
         {/* Col 3: Quicklinks & Verbände */}
         <div>
-          <h4 style={{ fontSize: "0.95rem", color: "#fff", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "18px" }}>
-            Links & Verband
+          <h4 style={{ fontSize: "0.95rem", color: "#FFFFFF", fontWeight: 600, letterSpacing: "-0.01em", marginBottom: "18px" }}>
+            Links &amp; Verbände
           </h4>
           <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.88rem", padding: 0, margin: 0 }}>
             <li>
@@ -436,6 +436,13 @@ export default function Footer() {
 
       <style jsx>{`
         @media (max-width: 768px) {
+          :global(.site-footer) {
+            padding: 52px 16px calc(28px + env(safe-area-inset-bottom, 0px)) 16px !important;
+          }
+          :global(.footer-grid) {
+            gap: 32px !important;
+            margin-bottom: 36px !important;
+          }
           :global(.footer-bottom-bar) {
             flex-direction: column !important;
             text-align: center !important;

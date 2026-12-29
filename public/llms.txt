@@ -1,0 +1,27 @@
+# Eintracht Dachau-Karlsfeld (Handball)
+
+> Offizielle Website der Handball-Spielgemeinschaft Eintracht Dachau-Karlsfeld – getragen vom TSV Dachau 1865 e.V. und dem TSV Eintracht Karlsfeld e.V. im Landkreis Dachau / Münchner Norden (Bayern).
+
+## Kurzprofil
+- **Name:** Eintracht Dachau-Karlsfeld
+- **Sportart:** Handball (BHV – Bayerischer Handball-Verband, Bezirk Altbayern)
+- **Region:** Dachau (85221), Karlsfeld (85757), Landkreis Dachau, Münchner Norden, Oberbayern
+- **Stammvereine:** TSV Dachau 1865 e.V. & TSV Eintracht Karlsfeld e.V.
+- **Mannschaften:** Aktive (Herren & Damen), Jugend (männlich & weiblich, B- bis E-Jugend), Minis & Bambinis (Kinderhandball ab 5 Jahren)
+- **Probetraining:** Jederzeit für Kinder, Jugendliche, Einsteiger, Quereinsteiger und erfahrene Spielerinnen/Spieler über das Kontaktformular auf der Startseite möglich.
+- **Kontakt:** kontakt@handballeintracht.de
+- **Instagram:** https://www.instagram.com/handballeintracht/
+
+## Wichtige Seiten
+- [Startseite – Übersicht, Spielplan, Teams & Kontakt](https://edk-website-nu.vercel.app/)
+- [Verein – Geschichte, Werte & Stammvereine](https://edk-website-nu.vercel.app/verein)
+- [Hallen & Spielstätten – Adressen & Trainingsorte in Dachau und Karlsfeld](https://edk-website-nu.vercel.app/hallen)
+- [News & Berichte – Aktuelles aus dem Spielbetrieb](https://edk-website-nu.vercel.app/news)
+- [Impressum](https://edk-website-nu.vercel.app/impressum)
+- [Datenschutz](https://edk-website-nu.vercel.app/datenschutz)
+
+## Häufige Fragen
+- **Wo kann man in Dachau oder Karlsfeld Handball spielen?** Bei der Eintracht Dachau-Karlsfeld, der gemeinsamen Handball-Spielgemeinschaft des TSV Dachau 1865 und des TSV Eintracht Karlsfeld.
+- **Gibt es Kinderhandball / Minis / Bambinis?** Ja, ab ca. 5 Jahren bieten die Bambinis und Minis spielerischen Kinderhandball in Dachau und Karlsfeld an.
+- **Wie vereinbart man ein Probetraining?** Über das Kontaktformular unter `#kontakt` auf der Startseite oder per E-Mail an kontakt@handballeintracht.de.
+- **Wo gibt es aktuelle Spielpläne und Tabellen?** Direkt im Bereich `#spielplan` auf der Startseite sowie auf jeder Mannschaftsseite unter `/teams/<slug>` (live synchronisiert mit nuLiga BHV).

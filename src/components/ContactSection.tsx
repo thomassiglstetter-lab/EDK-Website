@@ -88,39 +88,22 @@ export default function ContactSection() {
         padding: "80px 24px 120px 24px",
       }}
     >
-      {/* Section Header (Fly-In) */}
+      {/* Section Header */}
       <div
-        className={`reveal-3d-header ${isRevealed ? "is-revealed" : ""}`}
+        className={`reveal-3d-header contact-section-header ${isRevealed ? "is-revealed" : ""}`}
         style={{
           maxWidth: "680px",
-          marginBottom: "56px",
+          marginBottom: "48px",
         }}
       >
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            color: "var(--color-crimson-bright)",
-            fontSize: "0.82rem",
-            fontWeight: 600,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
-            marginBottom: "14px",
-          }}
-        >
-          <MessageSquare size={15} />
-          <span>Kontakt & Probetraining</span>
-        </div>
-
         <h2
           style={{
-            fontSize: "clamp(2.2rem, 4vw, 3.2rem)",
+            fontSize: "clamp(2rem, 3.5vw, 2.75rem)",
             fontWeight: 700,
-            lineHeight: 1.1,
+            lineHeight: 1.15,
             color: "#FFFFFF",
-            marginBottom: "18px",
-            letterSpacing: "-0.03em",
+            marginBottom: "16px",
+            letterSpacing: "-0.025em",
           }}
         >
           Werde Teil der Eintracht. <br />
@@ -141,6 +124,7 @@ export default function ContactSection() {
 
       {/* 2-Column Grid: Info & Form with 3D Slide Entrance */}
       <div
+        className="contact-main-grid"
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
@@ -245,7 +229,7 @@ export default function ContactSection() {
                   color: "var(--color-azure-bright)",
                 }}
               >
-                <Phone size={18} />
+                <Mail size={18} />
               </div>
               <div>
                 <div
@@ -911,8 +895,17 @@ export default function ContactSection() {
 
       <style jsx>{`
         @media (max-width: 560px) {
+          :global(.contact-section-header) {
+            margin-bottom: 28px !important;
+          }
+          :global(.contact-main-grid) {
+            gap: 20px !important;
+          }
+          :global(.contact-main-grid .glass-panel) {
+            padding: 20px 18px !important;
+          }
           :global(.contact-form-card) {
-            padding: 24px 18px !important;
+            padding: 22px 16px !important;
           }
         }
       `}</style>

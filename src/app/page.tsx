@@ -35,7 +35,7 @@ const Handball3D = dynamic(() => import("@/components/Handball3D"), {
 
 export default function Home() {
   return (
-    <main style={{ position: "relative", minHeight: "100vh", overflow: "hidden" }}>
+    <main style={{ position: "relative", minHeight: "100dvh", overflowX: "clip" }}>
       {/* Header */}
       <Header />
 
@@ -45,7 +45,7 @@ export default function Home() {
         style={{
           position: "relative",
           width: "100%",
-          minHeight: "100vh",
+          minHeight: "100dvh",
           overflow: "hidden",
         }}
       >

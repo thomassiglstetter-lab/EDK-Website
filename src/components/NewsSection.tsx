@@ -151,67 +151,28 @@ export default function NewsSection() {
         }}
       >
         <div style={{ maxWidth: "600px" }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              color: "var(--color-azure-bright)",
-              fontSize: "0.82rem",
-              fontWeight: 600,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: "14px",
-            }}
-          >
-            <Newspaper size={15} />
-            <span>Aktuelles &amp; Berichte</span>
-          </div>
-
           <h2
             style={{
-              fontSize: "clamp(2.2rem, 3.8vw, 3rem)",
+              fontSize: "clamp(2rem, 3.5vw, 2.75rem)",
               fontWeight: 700,
-              lineHeight: 1.1,
+              lineHeight: 1.15,
               color: "#FFFFFF",
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.025em",
             }}
           >
-            Neuigkeiten aus der Eintracht.
+            Aktuelles aus dem Verein
           </h2>
         </div>
 
-        {/* Filter Pills */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            background: "rgba(13, 17, 26, 0.8)",
-            padding: "4px",
-            borderRadius: "var(--radius-full)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-          }}
-        >
+        {/* Apple Segmented Control */}
+        <div className="apple-segmented-control" role="tablist">
           {["Alle", "Spielbetrieb", "Jugend", "Verein"].map((cat) => (
             <button
               key={cat}
+              role="tab"
+              aria-selected={activeFilter === cat}
               onClick={() => setActiveFilter(cat)}
-              style={{
-                padding: "8px 18px",
-                borderRadius: "var(--radius-full)",
-                border: "none",
-                background:
-                  activeFilter === cat
-                    ? "var(--color-azure)"
-                    : "transparent",
-                color: activeFilter === cat ? "#07090D" : "#CBD5E1",
-                fontFamily: "var(--font-display)",
-                fontSize: "0.82rem",
-                fontWeight: activeFilter === cat ? 600 : 500,
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-              }}
+              className={`apple-segmented-item ${activeFilter === cat ? "is-active" : ""}`}
             >
               {cat}
             </button>
@@ -315,6 +276,24 @@ export default function NewsSection() {
         @media (max-width: 900px) {
           .news-magazine-grid {
             grid-template-columns: 1fr !important;
+            gap: 18px !important;
+          }
+        }
+        @media (max-width: 560px) {
+          :global(.news-featured-image) {
+            height: 196px !important;
+          }
+          :global(.news-featured-body) {
+            padding: 20px 18px 22px 18px !important;
+          }
+          :global(.news-compact-card) {
+            flex-direction: column !important;
+            border-left: none !important;
+          }
+          :global(.news-compact-thumb) {
+            width: 100% !important;
+            height: 170px !important;
+            min-height: 170px !important;
           }
         }
       `}</style>
@@ -370,6 +349,7 @@ function FeaturedCard({
       {/* Hero Image */}
       {article.image && (
         <div
+          className="news-featured-image"
           style={{
             position: "relative",
             width: "100%",
@@ -407,6 +387,7 @@ function FeaturedCard({
       )}
 
       <div
+        className="news-featured-body"
         style={{
           padding: "28px 32px 32px 32px",
           flex: 1,
@@ -556,7 +537,7 @@ function CompactCard({
   return (
     <article
       onClick={() => onOpenArticle(article)}
-      className={`glass-panel reveal-3d-card ${isRevealed ? "is-revealed" : ""}`}
+      className={`glass-panel reveal-3d-card news-compact-card ${isRevealed ? "is-revealed" : ""}`}
       style={{
         background: "rgba(12, 16, 24, 0.85)",
         borderLeft: `3px solid ${accentColor}`,
@@ -581,6 +562,7 @@ function CompactCard({
       {/* Thumbnail */}
       {article.image && (
         <div
+          className="news-compact-thumb"
           style={{
             width: "150px",
             position: "relative",

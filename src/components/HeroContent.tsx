@@ -413,16 +413,50 @@ export default function HeroContent() {
 
         @media (max-width: 640px) {
           .hero-wrapper {
-            padding: 90px 18px 40px 18px !important;
+            padding: 86px 16px 36px 16px !important;
+            min-height: 100dvh !important;
+            justify-content: flex-start !important;
+          }
+          .hero-stage-grid {
+            gap: 16px !important;
+          }
+          .hero-stage-grid > div:first-child {
+            padding: 8px 0 12px 0 !important;
+            background: radial-gradient(ellipse at 50% 45%, rgba(7, 9, 13, 0.85) 0%, rgba(7, 9, 13, 0.35) 65%, transparent 100%) !important;
+          }
+          .hero-stage-grid h1 {
+            font-size: clamp(2.15rem, 9.5vw, 3rem) !important;
+            margin-bottom: 14px !important;
+          }
+          .hero-stage-grid p {
+            font-size: 0.96rem !important;
+            line-height: 1.55 !important;
+            margin-bottom: 22px !important;
+          }
+          .hero-crest-stage {
+            min-height: 210px !important;
+            max-height: 240px !important;
           }
         }
 
         @media (max-width: 520px) {
           :global(.hero-stats-grid) {
             gap: 8px !important;
+            max-width: 100% !important;
           }
+          :global(.hero-stats-grid > a),
           :global(.hero-stats-grid > div) {
-            padding: 12px 10px !important;
+            padding: 12px 8px !important;
+          }
+        }
+
+        @media (max-width: 390px) {
+          :global(.hero-stats-grid) {
+            gap: 6px !important;
+          }
+          :global(.hero-stats-grid > a),
+          :global(.hero-stats-grid > div) {
+            padding: 10px 6px !important;
           }
         }
       `}</style>
