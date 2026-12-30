@@ -199,6 +199,11 @@ function getNavItems(teamCategories: NavCategory[]): NavItem[] {
               subtitle: "Die 3 Säulen unseres Handballsports auf einen Blick",
               href: "/#verein",
             },
+            {
+              title: "Stellenbörse (Ehrenamt)",
+              subtitle: "Offene Aufgaben im Verein – jetzt freiwillig engagieren",
+              href: "/engagement",
+            },
           ],
         },
       ],

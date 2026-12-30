@@ -233,6 +233,17 @@ export default function Footer() {
             </li>
             <li>
               <Link
+                href="/engagement"
+                style={{ color: "#94A3B8", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px", transition: "color 0.2s ease" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#FFFFFF")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "#94A3B8")}
+              >
+                <span>Stellenbörse (Ehrenamt)</span>
+                <ArrowRight size={13} />
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/hallen"
                 style={{ color: "#94A3B8", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px", transition: "color 0.2s ease" }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = "#FFFFFF")}

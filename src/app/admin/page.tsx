@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import hallsData from "@/data/halls.json";
+import AdminJobsTab from "@/components/AdminJobsTab";
 import {
   Lock,
   ArrowLeft,
@@ -190,7 +191,7 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string>("");
 
   // Navigation Tab State
-  const [activeTab, setActiveTab] = useState<"news" | "reports" | "teams" | "sponsors" | "nuliga" | "contact" | "hero">("news");
+  const [activeTab, setActiveTab] = useState<"news" | "reports" | "teams" | "sponsors" | "nuliga" | "contact" | "hero" | "jobs">("news");
 
   // ==========================================
   // LANDING PAGE HERO STATS STATE
@@ -2611,6 +2612,29 @@ export default function AdminPage() {
             >
               3
             </span>
+          </button>
+
+          {/* TAB 7: STELLENBÖRSE */}
+          <button
+            onClick={() => setActiveTab("jobs")}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "10px 18px",
+              borderRadius: "var(--radius-sm)",
+              border: "none",
+              background: activeTab === "jobs" ? "rgba(255, 255, 255, 0.1)" : "transparent",
+              color: activeTab === "jobs" ? "#FFFFFF" : "var(--color-text-dim)",
+              fontWeight: activeTab === "jobs" ? 600 : 500,
+              fontSize: "0.92rem",
+              cursor: "pointer",
+              transition: "all 0.2s ease",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <Users size={16} color={activeTab === "jobs" ? "#38BDF8" : "currentColor"} />
+            <span>Stellenbörse</span>
           </button>
         </div>
 
@@ -6162,6 +6186,11 @@ export default function AdminPage() {
             )}
           </div>
         )}
+
+        {/* ============================================================== */}
+        {/* TAB 8 CONTENT: STELLENBÖRSE (FREIWILLIGES ENGAGEMENT)          */}
+        {/* ============================================================== */}
+        {activeTab === "jobs" && <AdminJobsTab showToast={showToast} />}
 
         {/* ============================================================== */}
         {/* TAB 7 CONTENT: LANDING PAGE HERO TILES (3 KACHELN)             */}

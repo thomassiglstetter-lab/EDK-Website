@@ -1,0 +1,77 @@
+[
+  {
+    "id": "job-trainer-jugend",
+    "title": "Trainer:in / Co-Trainer:in im Jugendbereich",
+    "category": "Trainer & Jugend",
+    "commitment": "ca. 3–5 Std. / Woche",
+    "location": "Dachau & Karlsfeld",
+    "summary": "Unterstütze unsere Nachwuchsmannschaften von den Minis bis zur A-Jugend bei Training und Heimspieltagen – gerne auch als Einsteiger:in im Trainerteam.",
+    "tasks": [
+      "Mitgestaltung und Begleitung der wöchentlichen Trainingseinheiten",
+      "Betreuung der Mannschaft bei Heim- und Auswärtsspielen",
+      "Vermittlung von Spaß am Handball, Teamgeist und Fairplay"
+    ],
+    "benefits": [
+      "Einarbeitung durch erfahrene Lizenztrainer:innen",
+      "Unterstützung bei Trainer-Ausbildungen und Lizenzen (BHV)",
+      "Übungsleiterpauschale nach Absprache sowie Vereinsausstattung"
+    ],
+    "requirements": [
+      "Freude an der Arbeit mit Kindern und Jugendlichen",
+      "Zuverlässigkeit und Teamfähigkeit"
+    ],
+    "contactEmail": "jugendleitung@handballeintracht.de",
+    "status": "open",
+    "createdAt": "2026-12-30T14:00:00.000Z"
+  },
+  {
+    "id": "job-kampfgericht",
+    "title": "Zeitnehmer:in & Sekretär:in (Kampfgericht)",
+    "category": "Spielbetrieb",
+    "commitment": "ca. 2–3 Std. pro Heimspieltag",
+    "location": "Sporthallen Dachau & Karlsfeld",
+    "summary": "Ohne Kampfgericht kein Spiel: Halte Spielzeit, Spielstand und Strafen am Zeitnehmertisch im Blick und sei hautnah am Geschehen.",
+    "tasks": [
+      "Bedienung der Hallenuhr und Spielstandsanzeige",
+      "Führung des elektronischen Spielberichts (nuScore)",
+      "Abstimmung mit den Schiedsrichtern am Zeitnehmertisch"
+    ],
+    "benefits": [
+      "Kurze, praxisnahe Einweisung und gemeinsame Einarbeitung",
+      "Flexible Einsatzplanung nach deinen eigenen Zeiten",
+      "Aufwandsentschädigung pro Spiel und ein starkes Vereinsteam"
+    ],
+    "requirements": [
+      "Sorgfältigkeit und ruhiger Überblick",
+      "Grundinteresse am Handballspiel"
+    ],
+    "contactEmail": "schiedsrichter@handballeintracht.de",
+    "status": "open",
+    "createdAt": "2026-12-30T14:00:00.000Z"
+  },
+  {
+    "id": "job-social-media",
+    "title": "Social Media, Fotos & Spielberichte",
+    "category": "Media & Marketing",
+    "commitment": "ca. 2–4 Std. / Woche (flexibel)",
+    "location": "Dachau, Karlsfeld & remote",
+    "summary": "Zeige, was in unseren Hallen los ist! Erstelle Reels, Fotos, kurze Vor- und Nachberichte für Instagram und unsere Website.",
+    "tasks": [
+      "Kurze Clips, Fotos und Ergebnisse für Instagram erstellen",
+      "Spielberichte oder kleine News-Beiträge für die Website aufbereiten",
+      "Enge Abstimmung mit Trainerteams und Öffentlichkeitsarbeit"
+    ],
+    "benefits": [
+      "Kreative Freiheit und echte Sichtbarkeit für deinen Content",
+      "Direkter Draht zu allen Mannschaften von Minis bis Aktive",
+      "Super geeignet für Schüler:innen, Studierende und Hobby-Fotograf:innen"
+    ],
+    "requirements": [
+      "Gespür für Social Media, Texte oder Fotografie",
+      "Spaß am Gestalten mit Smartphone oder Kamera"
+    ],
+    "contactEmail": "kontakt@handballeintracht.de",
+    "status": "open",
+    "createdAt": "2026-12-30T14:00:00.000Z"
+  }
+]

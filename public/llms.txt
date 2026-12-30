@@ -16,6 +16,7 @@
 - [Startseite – Übersicht, Spielplan, Teams & Kontakt](https://edk-website-nu.vercel.app/)
 - [Verein – Geschichte, Werte & Stammvereine](https://edk-website-nu.vercel.app/verein)
 - [Hallen & Spielstätten – Adressen & Trainingsorte in Dachau und Karlsfeld](https://edk-website-nu.vercel.app/hallen)
+- [Stellenbörse – Freiwilliges Engagement & Ehrenamt](https://edk-website-nu.vercel.app/engagement)
 - [News & Berichte – Aktuelles aus dem Spielbetrieb](https://edk-website-nu.vercel.app/news)
 - [Impressum](https://edk-website-nu.vercel.app/impressum)
 - [Datenschutz](https://edk-website-nu.vercel.app/datenschutz)
