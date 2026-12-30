@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getSiteData, setSiteData } from "@/lib/supabase";
+import { fetchClubMeetingsFromApi, isNuLigaApiConfigured } from "@/lib/nuliga-api";
 
 export interface NuLigaMatch {
   id: string;
@@ -130,11 +131,71 @@ export async function getMatchesData(): Promise<NuLigaData> {
   return readCachedMatches();
 }
 
+function mapLeagueToCategory(league: string): string {
+  const l = league.trim();
+  if (l === "BZL M") return "Herren 1";
+  if (l === "BZK M") return "Herren 2";
+  if (l === "BOL F") return "Damen 1";
+  if (l === "BZK F") return "Damen 2";
+  if (l === "BL mB") return "mB-Jugend";
+  if (l === "BL mC") return "mC-Jugend";
+  if (l === "OL WC" || l === "OL wC") return "wC-Jugend";
+  if (l === "BL wB") return "wB-Jugend";
+  if (l === "BzK mD VR" || l === "BzK wD VR" || l.includes("mD") || l.includes("wD")) {
+    return "D-Jugend";
+  }
+  const up = l.toUpperCase();
+  if (up.includes("BZL M")) return "Herren 1";
+  if (up.includes("BZK M")) return "Herren 2";
+  if (up.includes("BOL F")) return "Damen 1";
+  if (up.includes("BZK F")) return "Damen 2";
+  if (up.includes("MC")) return "mC-Jugend";
+  if (up.includes("MB")) return "mB-Jugend";
+  if (up.includes("WC")) return "wC-Jugend";
+  if (up.includes("WB")) return "wB-Jugend";
+  if (up.includes("MD") || up.includes("WD")) return "D-Jugend";
+  return "Jugend";
+}
+
 export async function syncNuLigaData(): Promise<NuLigaData> {
   const matches: NuLigaMatch[] = [];
 
+  // 0. Preferred: Official nuPortalRS REST API (works reliably from Vercel without HTTP 403)
+  if (isNuLigaApiConfigured()) {
+    try {
+      const apiMatches = await fetchClubMeetingsFromApi();
+      if (apiMatches.length > 0) {
+        for (const am of apiMatches) {
+          matches.push({
+            id: am.id,
+            matchNr: am.matchNr,
+            day: am.day,
+            date: am.date,
+            time: am.time,
+            league: am.league,
+            home: am.home,
+            guest: am.guest,
+            isHome: am.isHome,
+            category: mapLeagueToCategory(am.league),
+            hallName: am.hallName,
+            hallNr: am.hallNr,
+            courtUrl: null,
+            result: am.result,
+            homeScore: am.homeScore,
+            guestScore: am.guestScore,
+            outcome: am.outcome,
+          });
+        }
+        console.log(`[nuLiga API] Synced ${matches.length} matches via nuPortalRS REST API.`);
+      }
+    } catch (apiErr) {
+      console.error("[nuLiga API] REST API sync failed, falling back to HTML scrape:", apiErr);
+    }
+  }
+
   try {
-    // 1. Fetch full championship season
+    // 1. Fallback HTML scrape (skipped if official REST API already succeeded)
+    if (matches.length === 0) {
     const seasonUrl = `${BASE_URL}/clubMeetings?club=${CLUB_ID}&searchType=0&searchTimeRange=13-7929`;
     const resSeason = await fetch(seasonUrl, {
       headers: {
@@ -227,38 +288,7 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
             else outcome = "draw";
           }
 
-          let cat = "Jugend";
-          const l = league.trim();
-          if (l === "BZL M") {
-            cat = "Herren 1";
-          } else if (l === "BZK M") {
-            cat = "Herren 2";
-          } else if (l === "BOL F") {
-            cat = "Damen 1";
-          } else if (l === "BZK F") {
-            cat = "Damen 2";
-          } else if (l === "BL mB") {
-            cat = "mB-Jugend";
-          } else if (l === "BL mC") {
-            cat = "mC-Jugend";
-          } else if (l === "OL WC" || l === "OL wC") {
-            cat = "wC-Jugend";
-          } else if (l === "BL wB") {
-            cat = "wB-Jugend";
-          } else if (l === "BzK mD VR" || l === "BzK wD VR" || l.includes("mD") || l.includes("wD")) {
-            cat = "D-Jugend";
-          } else {
-            const up = l.toUpperCase();
-            if (up === "BZK M") cat = "Herren 2";
-            else if (up === "BZL M") cat = "Herren 1";
-            else if (up === "BZK F") cat = "Damen 2";
-            else if (up === "BOL F") cat = "Damen 1";
-            else if (up.includes("MC")) cat = "mC-Jugend";
-            else if (up.includes("MB")) cat = "mB-Jugend";
-            else if (up.includes("WC")) cat = "wC-Jugend";
-            else if (up.includes("WB")) cat = "wB-Jugend";
-            else if (up.includes("MD") || up.includes("WD")) cat = "D-Jugend";
-          }
+          const cat = mapLeagueToCategory(league);
 
           matches.push({
             id: matchNr || `m-${matches.length}`,
@@ -283,9 +313,12 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
       }
     }
 
-    // 2. Fetch Rückschau from clubInfoDisplay to catch any newly played games
+    // Close the HTML-scrape guard if official REST API was already used
+    }
+
+    // 2. Fetch Rückschau from clubInfoDisplay only if HTML scrape path ran
     const infoUrl = `${BASE_URL}/clubInfoDisplay?club=${CLUB_ID}`;
-    const resInfo = await fetch(infoUrl, {
+    const resInfo = isNuLigaApiConfigured() && matches.length > 0 ? null : await fetch(infoUrl, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
       },
@@ -293,7 +326,7 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
       signal: AbortSignal.timeout(8000),
     });
 
-    if (resInfo.ok) {
+    if (resInfo && resInfo.ok) {
       const htmlInfo = await resInfo.text();
       if (htmlInfo.includes("Rückschau")) {
         const part = htmlInfo.split("Rückschau")[1].split("</table>")[0];

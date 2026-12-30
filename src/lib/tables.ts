@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { getSiteData, setSiteData } from "@/lib/supabase";
 import { isAllowedNuLigaUrl } from "@/lib/security";
+import { fetchGroupTableFromApi, isNuLigaApiConfigured } from "@/lib/nuliga-api";
 
 export interface LeagueTableRow {
   rank: number;
@@ -102,6 +103,35 @@ export async function syncLeagueTable(slug: string, groupUrl: string): Promise<L
   if (!groupUrl || !isAllowedNuLigaUrl(groupUrl)) {
     console.warn(`[Security] Blocked disallowed nuLiga table URL: ${groupUrl}`);
     return null;
+  }
+
+  // Preferred: official nuPortalRS REST API when credentials are configured
+  if (isNuLigaApiConfigured()) {
+    try {
+      const groupMatch = groupUrl.match(/[?&]group=(\d+)/i);
+      if (groupMatch?.[1]) {
+        const apiRows = await fetchGroupTableFromApi(groupMatch[1]);
+        if (apiRows.length > 0) {
+          const tableData: LeagueTableData = {
+            url: groupUrl,
+            lastUpdated: new Date().toISOString(),
+            rows: apiRows,
+          };
+          const allTables = await getAllLeagueTables();
+          allTables[slug] = tableData;
+          memoryCachedTables = allTables;
+          await setSiteData("tables", allTables);
+          if (!process.env.VERCEL) {
+            try {
+              fs.writeFileSync(TABLES_FILE, JSON.stringify(allTables, null, 2), "utf-8");
+            } catch {}
+          }
+          return tableData;
+        }
+      }
+    } catch (apiErr) {
+      console.warn(`[nuLiga API] Table sync failed for ${slug}, falling back to HTML scrape:`, apiErr);
+    }
   }
 
   try {
