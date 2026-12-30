@@ -205,6 +205,80 @@ async function main() {
   if (!mRes.ok) throw new Error(`Supabase matches save HTTP ${mRes.status}`);
 
   const resultsCount = matches.filter((m) => m.result !== null).length;
+
+  // 2. Sync league tables for all teams in Supabase with a nuLiga groupUrl
+  let tablesSynced = 0;
+  try {
+    const tRes = await fetch(`${supabaseUrl}/rest/v1/site_data?key=eq.teams&select=data`, {
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    });
+    const tRows = tRes.ok ? await tRes.json() : [];
+    const teams = Array.isArray(tRows?.[0]?.data) ? tRows[0].data : [];
+    const teamsWithUrl = teams.filter(
+      (t) => t.groupUrl && t.groupUrl.startsWith("https://") && t.groupUrl.includes("liga.nu") && t.groupUrl.includes("groupPage")
+    );
+
+    const existingTablesRes = await fetch(`${supabaseUrl}/rest/v1/site_data?key=eq.tables&select=data`, {
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    });
+    const existingTablesRows = existingTablesRes.ok ? await existingTablesRes.json() : [];
+    const allTables = existingTablesRows?.[0]?.data && typeof existingTablesRows[0].data === "object"
+      ? { ...existingTablesRows[0].data }
+      : {};
+
+    for (const t of teamsWithUrl) {
+      try {
+        const gRes = await fetch(t.groupUrl, {
+          headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36" },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!gRes.ok) continue;
+        const gHtml = await gRes.text();
+        const tblMatches = gHtml.match(/<table[^>]*class=["']result-set["'][^>]*>([\s\S]*?)<\/table>/gi);
+        if (!tblMatches || tblMatches.length === 0) continue;
+        const trMatches = tblMatches[0].match(/<tr[^>]*>([\s\S]*?)<\/tr>/gi) || [];
+        const rowsOut = [];
+        for (let i = 1; i < trMatches.length; i++) {
+          const cellMatches = trMatches[i].match(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi);
+          if (!cellMatches) continue;
+          const cells = cellMatches.map((c) => cleanText(c.replace(/<[^>]+>/g, "")));
+          const numIdx = cells.findIndex((c) => /^\d+$/.test(c));
+          if (numIdx !== -1 && cells.length > numIdx + 7) {
+            const teamName = cells[numIdx + 1] || "";
+            rowsOut.push({
+              rank: parseInt(cells[numIdx], 10),
+              team: teamName,
+              matches: parseInt(cells[numIdx + 2], 10) || 0,
+              won: parseInt(cells[numIdx + 3], 10) || 0,
+              draw: parseInt(cells[numIdx + 4], 10) || 0,
+              lost: parseInt(cells[numIdx + 5], 10) || 0,
+              goals: cells[numIdx + 6] || "0:0",
+              diff: cells[numIdx + 7] || "0",
+              points: cells[numIdx + 8] || "0:0",
+              isOwnClub: !teamName.includes("ASV") && (teamName.includes("Eintracht") || teamName.includes("Dachau-Karlsfeld")),
+            });
+          }
+        }
+        if (rowsOut.length > 0) {
+          allTables[t.slug] = { url: t.groupUrl, lastUpdated: now, rows: rowsOut };
+          tablesSynced++;
+        }
+      } catch (tblErr) {
+        console.warn(`[sync:nuliga] Tabelle übersprungen (${t.slug}):`, tblErr.message);
+      }
+    }
+
+    if (tablesSynced > 0) {
+      await fetch(`${supabaseUrl}/rest/v1/site_data`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ key: "tables", data: allTables, updated_at: now }),
+      });
+    }
+  } catch (err) {
+    console.warn("[sync:nuliga] Tabellen-Sync Warnung:", err.message);
+  }
+
   await fetch(`${supabaseUrl}/rest/v1/site_data`, {
     method: "POST",
     headers,
@@ -214,7 +288,7 @@ async function main() {
         error: null,
         isSyncing: false,
         matchesCount: matches.length,
-        tablesSynced: 11,
+        tablesSynced,
         autoSyncEnabled: true,
         intervalMinutes: 30,
         lastSyncAttempt: now,
@@ -224,7 +298,7 @@ async function main() {
     }),
   });
 
-  console.log(`[sync:nuliga] OK — ${matches.length} Spiele (${resultsCount} Ergebnisse) in Supabase gespeichert.`);
+  console.log(`[sync:nuliga] OK — ${matches.length} Spiele (${resultsCount} Ergebnisse) & ${tablesSynced} Tabellen in Supabase gespeichert.`);
 }
 
 main().catch((err) => {
