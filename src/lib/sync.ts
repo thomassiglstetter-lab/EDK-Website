@@ -23,7 +23,9 @@ export const AUTO_SYNC_INTERVAL_MINUTES = 30;
 export const AUTO_SYNC_THRESHOLD_MS = AUTO_SYNC_INTERVAL_MINUTES * 60 * 1000;
 
 let inMemorySyncing = false;
+let inMemorySyncStartedAt = 0;
 let memorySyncStatus: SyncStatus | null = null;
+const SYNC_LOCK_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes max before stale lock expires
 
 export function getSyncStatus(): SyncStatus {
   if (memorySyncStatus) {
@@ -86,28 +88,60 @@ export async function getSyncStatusAsync(): Promise<SyncStatus> {
   return getSyncStatus();
 }
 
+export async function saveSyncStatusAsync(partial: Partial<SyncStatus>): Promise<SyncStatus> {
+  const current = getSyncStatus();
+  const updated: SyncStatus = {
+    ...current,
+    ...partial,
+    isSyncing: partial.isSyncing !== undefined ? partial.isSyncing : inMemorySyncing,
+  };
+  memorySyncStatus = updated;
+
+  // Persist to Supabase and WAIT so Vercel serverless doesn't kill the write
+  try {
+    await setSiteData("sync_status", updated);
+  } catch (err) {
+    console.error("Failed to save sync_status to Supabase:", err);
+  }
+
+  if (!process.env.VERCEL) {
+    try {
+      const dir = path.dirname(SYNC_STATUS_FILE);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(SYNC_STATUS_FILE, JSON.stringify(updated, null, 2), "utf-8");
+    } catch {
+      // Expected on read-only serverless filesystems
+    }
+  }
+
+  return updated;
+}
+
 export function saveSyncStatus(partial: Partial<SyncStatus>): SyncStatus {
   const current = getSyncStatus();
   const updated: SyncStatus = {
     ...current,
     ...partial,
-    isSyncing: inMemorySyncing,
+    isSyncing: partial.isSyncing !== undefined ? partial.isSyncing : inMemorySyncing,
   };
   memorySyncStatus = updated;
 
-  // Persist to Supabase asynchronously
   setSiteData("sync_status", updated).catch((err) =>
     console.error("Failed to save sync_status to Supabase:", err)
   );
 
-  try {
-    const dir = path.dirname(SYNC_STATUS_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+  if (!process.env.VERCEL) {
+    try {
+      const dir = path.dirname(SYNC_STATUS_FILE);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(SYNC_STATUS_FILE, JSON.stringify(updated, null, 2), "utf-8");
+    } catch {
+      // Expected on read-only serverless filesystems
     }
-    fs.writeFileSync(SYNC_STATUS_FILE, JSON.stringify(updated, null, 2), "utf-8");
-  } catch {
-    // Expected on read-only serverless filesystems
   }
 
   return updated;
@@ -126,7 +160,7 @@ export async function syncAllNuLigaData(force: boolean = false): Promise<{
   durationMs: number;
   error?: string;
 }> {
-  if (inMemorySyncing) {
+  if (inMemorySyncing && Date.now() - inMemorySyncStartedAt < SYNC_LOCK_TIMEOUT_MS) {
     console.log("[nuLiga AutoSync] Sync already in progress, skipping concurrent call.");
     const current = getSyncStatus();
     return {
@@ -155,7 +189,8 @@ export async function syncAllNuLigaData(force: boolean = false): Promise<{
   }
 
   inMemorySyncing = true;
-  saveSyncStatus({ lastSyncAttempt: new Date().toISOString() });
+  inMemorySyncStartedAt = Date.now();
+  await saveSyncStatusAsync({ lastSyncAttempt: new Date().toISOString(), isSyncing: true });
 
   try {
     console.log("[nuLiga AutoSync] Starting full automated sync (matches, results & tables)...");
@@ -209,7 +244,7 @@ export async function syncAllNuLigaData(force: boolean = false): Promise<{
 
     const durationMs = Date.now() - startTime;
     inMemorySyncing = false;
-    saveSyncStatus({
+    await saveSyncStatusAsync({
       lastSuccessfulSync: new Date().toISOString(),
       matchesCount,
       tablesSynced: tablesCount,
@@ -227,7 +262,8 @@ export async function syncAllNuLigaData(force: boolean = false): Promise<{
   } catch (err: any) {
     const errorMsg = err?.message || String(err);
     console.error("[nuLiga AutoSync] Full sync failed:", errorMsg);
-    saveSyncStatus({ error: errorMsg });
+    inMemorySyncing = false;
+    await saveSyncStatusAsync({ error: errorMsg, isSyncing: false });
     return {
       success: false,
       matchesCount: 0,

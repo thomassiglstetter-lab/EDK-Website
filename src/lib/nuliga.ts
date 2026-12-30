@@ -44,6 +44,8 @@ const CLUB_ID = "105665";
 const BASE_URL = "https://bhv-handball.liga.nu/cgi-bin/WebObjects/nuLigaHBDE.woa/wa";
 
 let memoryCachedMatches: NuLigaData | null = null;
+let memoryCachedAt = 0;
+const MEMORY_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 function cleanText(s: string): string {
   if (!s) return "";
@@ -105,7 +107,12 @@ export function readCachedMatches(): NuLigaData {
 }
 
 export async function getMatchesData(): Promise<NuLigaData> {
-  if (memoryCachedMatches && memoryCachedMatches.matches && memoryCachedMatches.matches.length > 0) {
+  if (
+    memoryCachedMatches &&
+    memoryCachedMatches.matches &&
+    memoryCachedMatches.matches.length > 0 &&
+    Date.now() - memoryCachedAt < MEMORY_CACHE_TTL_MS
+  ) {
     return memoryCachedMatches;
   }
 
@@ -113,6 +120,7 @@ export async function getMatchesData(): Promise<NuLigaData> {
     const fromDb = await getSiteData<NuLigaData | null>("matches", null);
     if (fromDb && Array.isArray(fromDb.matches) && fromDb.matches.length > 0) {
       memoryCachedMatches = fromDb;
+      memoryCachedAt = Date.now();
       return fromDb;
     }
   } catch (err) {
@@ -133,6 +141,7 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(12000),
     });
 
     if (resSeason.ok) {
@@ -277,6 +286,7 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(8000),
     });
 
     if (resInfo.ok) {
@@ -360,6 +370,7 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
   };
 
   memoryCachedMatches = updatedData;
+  memoryCachedAt = Date.now();
 
   // 1. Save to Supabase (persistent across Vercel deployments & serverless cold starts)
   try {
