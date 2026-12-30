@@ -323,14 +323,16 @@ export default function HeroCrest3D() {
   }, []);
 
   if (hasWebGLError) {
+    const vectorLogoSrc =
+      "data:image/svg+xml;charset=utf-8," + encodeURIComponent(OFFICIAL_DARK_WAPPEN_SVG);
     return (
       <div className="hero-crest-container">
         <img
-          src="/logo-dark-hd.png"
+          src={vectorLogoSrc}
           alt="Eintracht Dachau-Karlsfeld Wappen"
           style={{
-            maxWidth: "340px",
-            width: "82%",
+            maxWidth: "360px",
+            width: "88%",
             height: "auto",
             maxHeight: "100%",
             objectFit: "contain",

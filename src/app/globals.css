@@ -471,6 +471,12 @@ table,
     will-change: auto !important;
   }
 
+  /* Avoid giant 60px blurred full-screen divs on iOS Safari while keeping vibrant red -> blue gradients */
+  .scroll-bg-root [style*="blur("] {
+    filter: none !important;
+    opacity: 0.75;
+  }
+
   /* Prevent iOS Safari / Android Chrome automatic page zooming when focusing inputs/selects */
   input[type="text"],
   input[type="email"],
