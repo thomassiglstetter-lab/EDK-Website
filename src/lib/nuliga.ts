@@ -144,7 +144,11 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
       signal: AbortSignal.timeout(12000),
     });
 
-    if (resSeason.ok) {
+    if (!resSeason.ok) {
+      throw new Error(`nuLiga clubMeetings HTTP ${resSeason.status}`);
+    }
+
+    {
       const html = await resSeason.text();
       const tableMatch = html.match(/<table class="result-set"[^>]*>([\s\S]*?)<\/table>/);
       if (tableMatch) {
@@ -215,7 +219,7 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
           const isGuest = !guest.includes("ASV") && (guest.includes("Eintracht") || guest.includes("Dachau-Karlsfeld"));
 
           let outcome: "win" | "loss" | "draw" | null = null;
-          if (result && (isHome || isGuest)) {
+          if (result && result !== "NG" && homeScore !== null && guestScore !== null && (isHome || isGuest)) {
             const eintrachtScore = isHome ? homeScore! : guestScore!;
             const oppScore = isHome ? guestScore! : homeScore!;
             if (eintrachtScore > oppScore) outcome = "win";
@@ -323,11 +327,12 @@ export async function syncNuLigaData(): Promise<NuLigaData> {
     }
   } catch (err) {
     console.error("nuLiga scraping error:", err);
+    throw err;
   }
 
-  // If nuLiga request failed or returned no matches, return existing cache
+  // If nuLiga request failed or returned no matches, throw so sync_status records the real error
   if (matches.length === 0) {
-    return readCachedMatches();
+    throw new Error("nuLiga lieferte 0 Spiele zurück (möglicherweise blockiert/Rate-Limit).");
   }
 
   const halls: NuLigaHall[] = [
