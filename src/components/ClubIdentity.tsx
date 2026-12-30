@@ -59,7 +59,7 @@ export default function ClubIdentity() {
           Die Eintracht Dachau-Karlsfeld bündelt die Handballabteilungen des{" "}
           <strong style={{ color: "#FFFFFF" }}>TSV Dachau 1865</strong> und des{" "}
           <strong style={{ color: "#FFFFFF" }}>TSV Eintracht Karlsfeld</strong>. Gemeinsam schaffen wir
-          beste Rahmenbedingungen für Leistungssport, fundierte Jugendentwicklung und gelebten Zusammenhalt im Landkreis Dachau.
+          beste Rahmenbedingungen, fundierte Jugendentwicklung und gelebten Zusammenhalt im Landkreis Dachau.
         </p>
       </div>
 
