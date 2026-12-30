@@ -382,15 +382,15 @@ export default function ClubIdentity() {
                   background: "rgba(143, 24, 56, 0.08)",
                   border: "1px solid rgba(143, 24, 56, 0.25)",
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  flexDirection: "column",
+                  gap: "4px",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <MapPin size={15} color="var(--color-crimson-bright)" />
+                  <MapPin size={15} color="var(--color-crimson-bright)" style={{ flexShrink: 0 }} />
                   <span style={{ fontSize: "0.85rem", color: "#FFFFFF", fontWeight: 600 }}>Dachau (3 Hallen)</span>
                 </div>
-                <span style={{ fontSize: "0.75rem", color: "var(--color-crimson-bright)" }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--color-crimson-bright)", paddingLeft: "23px" }}>
                   Berufsschule, Realschule, Augustenfeld
                 </span>
               </div>
@@ -402,16 +402,16 @@ export default function ClubIdentity() {
                   background: "rgba(14, 165, 233, 0.08)",
                   border: "1px solid rgba(14, 165, 233, 0.25)",
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  flexDirection: "column",
+                  gap: "4px",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <MapPin size={15} color="var(--color-azure-bright)" />
-                  <span style={{ fontSize: "0.85rem", color: "#FFFFFF", fontWeight: 600 }}>Karlsfeld (2 Hallen)</span>
+                  <MapPin size={15} color="var(--color-azure-bright)" style={{ flexShrink: 0 }} />
+                  <span style={{ fontSize: "0.85rem", color: "#FFFFFF", fontWeight: 600 }}>Karlsfeld (3 Hallen)</span>
                 </div>
-                <span style={{ fontSize: "0.75rem", color: "var(--color-azure-bright)" }}>
-                  Dreifachhalle MSK, Grundschule GSK
+                <span style={{ fontSize: "0.75rem", color: "var(--color-azure-bright)", paddingLeft: "23px" }}>
+                  Dreifachhalle MSK, Grundschule GSK, Gymnasium
                 </span>
               </div>
 

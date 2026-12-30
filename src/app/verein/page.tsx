@@ -165,7 +165,7 @@ export default function VereinPage() {
               Dachau &amp; Karlsfeld
             </div>
             <div style={{ color: "#94A3B8", fontSize: "0.82rem", marginTop: "6px" }}>
-              3 Hallen in Dachau, 2 Hallen in Karlsfeld – moderne Sportinfrastruktur für beste Entwicklung.
+              3 Hallen in Dachau, 3 Hallen in Karlsfeld – moderne Sportinfrastruktur für beste Entwicklung.
             </div>
           </div>
         </div>
