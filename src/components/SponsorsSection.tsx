@@ -367,7 +367,7 @@ export default function SponsorsSection() {
       ) : (
         /* Marquee Container (Laufband) */
         <div
-          className={`reveal-3d-card ${isRevealed ? "is-revealed" : ""}`}
+          className={`reveal-3d-card sponsor-marquee-mask ${isRevealed ? "is-revealed" : ""}`}
           style={{
             overflow: "hidden",
             position: "relative",
@@ -375,32 +375,6 @@ export default function SponsorsSection() {
             width: "100%",
           }}
         >
-          {/* Left / Right Fade Edges */}
-          <div
-            className="sponsor-fade-edge sponsor-fade-left"
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              bottom: 0,
-              background: "linear-gradient(to right, rgba(7,9,13,1), transparent)",
-              zIndex: 2,
-              pointerEvents: "none",
-            }}
-          />
-          <div
-            className="sponsor-fade-edge sponsor-fade-right"
-            style={{
-              position: "absolute",
-              right: 0,
-              top: 0,
-              bottom: 0,
-              background: "linear-gradient(to left, rgba(7,9,13,1), transparent)",
-              zIndex: 2,
-              pointerEvents: "none",
-            }}
-          />
-
           {/* Scrolling Track */}
           <div
             className={`sponsor-marquee-track ${isSingleSponsor ? "is-single-runner" : ""} ${isHovered ? "is-paused" : ""}`}
@@ -414,8 +388,39 @@ export default function SponsorsSection() {
       )}
 
       <style jsx global>{`
-        .sponsor-fade-edge {
-          width: 80px;
+        .sponsor-marquee-mask {
+          -webkit-mask-image: linear-gradient(
+            to right,
+            transparent 0%,
+            black 72px,
+            black calc(100% - 72px),
+            transparent 100%
+          );
+          mask-image: linear-gradient(
+            to right,
+            transparent 0%,
+            black 72px,
+            black calc(100% - 72px),
+            transparent 100%
+          );
+        }
+        @media (max-width: 640px) {
+          .sponsor-marquee-mask {
+            -webkit-mask-image: linear-gradient(
+              to right,
+              transparent 0%,
+              black 28px,
+              black calc(100% - 28px),
+              transparent 100%
+            );
+            mask-image: linear-gradient(
+              to right,
+              transparent 0%,
+              black 28px,
+              black calc(100% - 28px),
+              transparent 100%
+            );
+          }
         }
 
         .sponsor-marquee-track {

@@ -486,6 +486,11 @@ table,
     padding: 56px 16px 64px 16px !important;
   }
 
+  main > section#partner {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
   #uebersicht {
     min-height: 100dvh !important;
   }
