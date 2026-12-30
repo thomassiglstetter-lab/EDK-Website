@@ -448,6 +448,29 @@ table,
     pointer-events: none !important;
   }
 
+  /* Prevent iOS Safari WebContent OOM crashes from dozens of simultaneous blur/will-change GPU layers */
+  .glass-panel,
+  .glass-ios,
+  .apple-segmented-control,
+  .btn-secondary {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-panel {
+    background: rgba(14, 19, 31, 0.9);
+  }
+  .glass-ios {
+    background: rgba(14, 19, 31, 0.95);
+  }
+  .reveal-3d-header,
+  .reveal-3d-card,
+  .reveal-3d-slide-left,
+  .reveal-3d-slide-right,
+  .reveal-3d-banner,
+  .single-runner-card {
+    will-change: auto !important;
+  }
+
   /* Prevent iOS Safari / Android Chrome automatic page zooming when focusing inputs/selects */
   input[type="text"],
   input[type="email"],

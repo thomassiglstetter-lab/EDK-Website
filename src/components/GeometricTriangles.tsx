@@ -71,11 +71,14 @@ export default function GeometricTriangles() {
     };
 
     const handleScroll = () => {
+      // On mobile, skip continuous scroll-driven canvas repaints to prevent iOS Safari GPU OOM crashes
+      if (width <= 768) return;
       targetScrollY = window.scrollY;
       requestRender();
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (width <= 768) return;
       targetMouseX = e.clientX;
       targetMouseY = e.clientY;
       requestRender();

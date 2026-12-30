@@ -407,7 +407,7 @@ export default function Header() {
           background: scrolled
             ? "linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(18, 25, 42, 0.58) 45%, rgba(10, 14, 26, 0.68) 100%)"
             : "linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(22, 32, 54, 0.40) 45%, rgba(12, 16, 28, 0.52) 100%)",
-          backdropFilter: "blur(32px) saturate(210%) contrast(106%)",
+          backdropFilter: "blur(14px) saturate(160%)",
           WebkitBackdropFilter: "blur(32px) saturate(210%) contrast(106%)",
           border: "1px solid rgba(255, 255, 255, 0.22)",
           boxShadow: scrolled
@@ -737,7 +737,7 @@ export default function Header() {
                 : "min(700px, 85vw)",
             background:
               "linear-gradient(145deg, rgba(255, 255, 255, 0.20) 0%, rgba(26, 34, 52, 0.50) 25%, rgba(12, 16, 28, 0.65) 100%)",
-            backdropFilter: "blur(54px) saturate(230%) contrast(110%)",
+            backdropFilter: "blur(18px) saturate(160%)",
             WebkitBackdropFilter: "blur(54px) saturate(230%) contrast(110%)",
             border: "1px solid rgba(255, 255, 255, 0.28)",
             borderRadius: "28px",
@@ -976,7 +976,7 @@ export default function Header() {
             borderRadius: "24px",
             background:
               "linear-gradient(165deg, rgba(255, 255, 255, 0.20) 0%, rgba(24, 32, 52, 0.65) 28%, rgba(10, 14, 24, 0.82) 100%)",
-            backdropFilter: "blur(54px) saturate(230%) contrast(110%)",
+            backdropFilter: "blur(18px) saturate(160%)",
             WebkitBackdropFilter: "blur(54px) saturate(230%) contrast(110%)",
             border: "1px solid rgba(255, 255, 255, 0.24)",
             boxShadow:

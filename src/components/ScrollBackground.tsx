@@ -15,6 +15,11 @@ export default function ScrollBackground() {
   const midBridgeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Skip continuous scroll-driven GPU animations on mobile to prevent iOS Safari tab crashes
+    if (window.matchMedia("(max-width: 768px)").matches || /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      return;
+    }
+
     let animationFrameId: number;
     let targetProgress = 0;
     let currentProgress = 0;
