@@ -27,42 +27,21 @@ export default function ClubIdentity() {
         padding: "80px 24px 100px 24px",
       }}
     >
-      {/* Section Header (Fly-In) */}
+      {/* Section Header */}
       <div
         className={`reveal-3d-header ${isRevealed ? "is-revealed" : ""}`}
         style={{
           maxWidth: "760px",
-          marginBottom: "56px",
+          marginBottom: "48px",
         }}
       >
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            color: "var(--color-azure-bright)",
-            fontSize: "0.82rem",
-            fontWeight: 600,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
-            marginBottom: "14px",
-            background: "rgba(14, 165, 233, 0.1)",
-            padding: "6px 14px",
-            borderRadius: "var(--radius-full)",
-            border: "1px solid rgba(14, 165, 233, 0.25)",
-          }}
-        >
-          <Shield size={15} />
-          <span>Vereinsidentität &amp; Werte</span>
-        </div>
-
         <h2
           style={{
-            fontSize: "clamp(2.2rem, 4vw, 3.2rem)",
+            fontSize: "clamp(2.2rem, 3.8vw, 3.2rem)",
             fontWeight: 700,
-            lineHeight: 1.15,
+            lineHeight: 1.12,
             color: "#FFFFFF",
-            marginBottom: "18px",
+            marginBottom: "16px",
             letterSpacing: "-0.03em",
           }}
         >
@@ -84,7 +63,7 @@ export default function ClubIdentity() {
         </p>
       </div>
 
-      {/* 3 Core Pillars with 3D Stagger Fly-In */}
+      {/* 3 Core Pillars with Apple-grade Cards */}
       <div
         style={{
           display: "grid",
@@ -97,46 +76,31 @@ export default function ClubIdentity() {
         <div
           className={`glass-panel pillar-card reveal-3d-card ${isRevealed ? "is-revealed" : ""}`}
           style={{
-            padding: "36px 30px",
-            background: "rgba(13, 17, 26, 0.92)",
-            borderTop: "3px solid var(--color-crimson)",
-            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.5)",
+            padding: "32px 28px",
+            background: "rgba(14, 19, 31, 0.78)",
+            borderLeft: "3px solid var(--color-crimson)",
+            borderRadius: "16px",
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            transitionDelay: "0.1s",
+            transitionDelay: "0.05s",
           }}
         >
           <div>
-            <div style={{ marginBottom: "18px" }}>
-              <span
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
+              <Shield size={20} color="var(--color-crimson-bright)" />
+              <h3
                 style={{
-                  fontSize: "0.74rem",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  color: "var(--color-crimson-bright)",
-                  background: "rgba(143, 24, 56, 0.15)",
-                  padding: "4px 10px",
-                  borderRadius: "var(--radius-full)",
-                  border: "1px solid rgba(143, 24, 56, 0.3)",
+                  fontSize: "1.35rem",
+                  fontWeight: 700,
+                  color: "#FFFFFF",
+                  letterSpacing: "-0.02em",
+                  margin: 0,
                 }}
               >
-                Leitbild
-              </span>
+                Unsere Werte
+              </h3>
             </div>
-
-            <h3
-              style={{
-                fontSize: "1.45rem",
-                fontWeight: 700,
-                color: "#FFFFFF",
-                marginBottom: "12px",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Unsere Werte
-            </h3>
 
             <p
               style={{
@@ -218,46 +182,31 @@ export default function ClubIdentity() {
         <div
           className={`glass-panel pillar-card reveal-3d-card ${isRevealed ? "is-revealed" : ""}`}
           style={{
-            padding: "36px 30px",
-            background: "rgba(13, 17, 26, 0.92)",
-            borderTop: "3px solid var(--color-azure)",
-            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.5)",
+            padding: "32px 28px",
+            background: "rgba(14, 19, 31, 0.78)",
+            borderLeft: "3px solid var(--color-azure)",
+            borderRadius: "16px",
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            transitionDelay: "0.22s",
+            transitionDelay: "0.1s",
           }}
         >
           <div>
-            <div style={{ marginBottom: "18px" }}>
-              <span
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
+              <Layers size={20} color="var(--color-azure-bright)" />
+              <h3
                 style={{
-                  fontSize: "0.74rem",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  color: "var(--color-azure-bright)",
-                  background: "rgba(14, 165, 233, 0.15)",
-                  padding: "4px 10px",
-                  borderRadius: "var(--radius-full)",
-                  border: "1px solid rgba(14, 165, 233, 0.3)",
+                  fontSize: "1.35rem",
+                  fontWeight: 700,
+                  color: "#FFFFFF",
+                  letterSpacing: "-0.02em",
+                  margin: 0,
                 }}
               >
-                Entstehung
-              </span>
+                Kurze Historie
+              </h3>
             </div>
-
-            <h3
-              style={{
-                fontSize: "1.45rem",
-                fontWeight: 700,
-                color: "#FFFFFF",
-                marginBottom: "12px",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Kurze Historie
-            </h3>
 
             <p
               style={{
@@ -359,8 +308,8 @@ export default function ClubIdentity() {
               justifyContent: "space-between",
               padding: "12px 18px",
               borderRadius: "10px",
-              background: "rgba(14, 165, 233, 0.16)",
-              border: "1px solid rgba(14, 165, 233, 0.4)",
+              background: "rgba(14, 165, 233, 0.12)",
+              border: "1px solid rgba(14, 165, 233, 0.3)",
               color: "var(--color-azure-bright)",
               fontSize: "0.9rem",
               fontWeight: 600,
@@ -374,7 +323,7 @@ export default function ClubIdentity() {
               e.currentTarget.style.transform = "translateY(-1px)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "rgba(14, 165, 233, 0.16)";
+              e.currentTarget.style.background = "rgba(14, 165, 233, 0.12)";
               e.currentTarget.style.color = "var(--color-azure-bright)";
               e.currentTarget.style.transform = "none";
             }}
@@ -384,50 +333,35 @@ export default function ClubIdentity() {
           </Link>
         </div>
 
-        {/* Spalte 3: Hallen & Standorte (Beibehalten) */}
+        {/* Spalte 3: Hallen & Standorte */}
         <div
           className={`glass-panel pillar-card reveal-3d-card ${isRevealed ? "is-revealed" : ""}`}
           style={{
-            padding: "36px 30px",
-            background: "rgba(13, 17, 26, 0.92)",
-            borderTop: "3px solid rgba(255, 255, 255, 0.4)",
-            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.5)",
+            padding: "32px 28px",
+            background: "rgba(14, 19, 31, 0.78)",
+            borderLeft: "3px solid rgba(255, 255, 255, 0.4)",
+            borderRadius: "16px",
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            transitionDelay: "0.34s",
+            transitionDelay: "0.15s",
           }}
         >
           <div>
-            <div style={{ marginBottom: "18px" }}>
-              <span
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
+              <MapPin size={20} color="#CBD5E1" />
+              <h3
                 style={{
-                  fontSize: "0.74rem",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  color: "#CBD5E1",
-                  background: "rgba(255, 255, 255, 0.08)",
-                  padding: "4px 10px",
-                  borderRadius: "var(--radius-full)",
-                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  fontSize: "1.35rem",
+                  fontWeight: 700,
+                  color: "#FFFFFF",
+                  letterSpacing: "-0.02em",
+                  margin: 0,
                 }}
               >
-                5 Spielstätten
-              </span>
+                Hallen &amp; Standorte
+              </h3>
             </div>
-
-            <h3
-              style={{
-                fontSize: "1.45rem",
-                fontWeight: 700,
-                color: "#FFFFFF",
-                marginBottom: "12px",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Hallen &amp; Standorte
-            </h3>
 
             <p
               style={{
@@ -437,7 +371,7 @@ export default function ClubIdentity() {
                 marginBottom: "22px",
               }}
             >
-              Zuhause in 5 Sportstätten im Landkreis Dachau &amp; Karlsfeld. Beste Bedingungen für Trainingsbetrieb und mitreißende Heimspieltage.
+              Zuhause in 6 Sportstätten im Landkreis Dachau &amp; Karlsfeld. Beste Bedingungen für Trainingsbetrieb und mitreißende Heimspieltage.
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "28px" }}>

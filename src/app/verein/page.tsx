@@ -159,7 +159,7 @@ export default function VereinPage() {
             }}
           >
             <div style={{ color: "#4ADE80", fontWeight: 700, fontSize: "1.8rem", marginBottom: "4px" }}>
-              5 Sportstätten
+              6 Sportstätten
             </div>
             <div style={{ color: "#FFFFFF", fontWeight: 600, fontSize: "0.95rem" }}>
               Dachau &amp; Karlsfeld
@@ -573,7 +573,7 @@ export default function VereinPage() {
               Hallen &amp; Standorte im Überblick
             </h3>
             <p style={{ color: "#CBD5E1", fontSize: "0.95rem", lineHeight: 1.6, maxWidth: "680px", margin: 0 }}>
-              Finde alle 5 Sporthallen in Dachau und Karlsfeld inklusive Adressen, Routenplaner-Links,
+              Finde alle 6 Sporthallen in Dachau und Karlsfeld inklusive Adressen, Routenplaner-Links,
               Parkhinweisen und Hallenrichtlinien auf unserer interaktiven Hallenseite.
             </p>
           </div>

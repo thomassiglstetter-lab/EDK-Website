@@ -191,7 +191,7 @@ function getNavItems(teamCategories: NavCategory[]): NavItem[] {
           items: [
             {
               title: "Hallen & Anfahrtswege",
-              subtitle: "5 moderne Hallen mit Hallennummern & Adressen",
+              subtitle: "6 moderne Hallen mit Hallennummern & Adressen",
               href: "/hallen",
             },
             {
@@ -400,14 +400,14 @@ export default function Header() {
           padding: "10px 20px",
           borderRadius: "var(--radius-full)",
           background: scrolled
-            ? "linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(20, 26, 42, 0.48) 45%, rgba(10, 14, 24, 0.62) 100%)"
-            : "linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(24, 32, 50, 0.36) 45%, rgba(12, 16, 28, 0.48) 100%)",
-          backdropFilter: "blur(48px) saturate(220%) contrast(108%)",
-          WebkitBackdropFilter: "blur(48px) saturate(220%) contrast(108%)",
-          border: "1px solid rgba(255, 255, 255, 0.26)",
+            ? "linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(18, 25, 42, 0.58) 45%, rgba(10, 14, 26, 0.68) 100%)"
+            : "linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(22, 32, 54, 0.40) 45%, rgba(12, 16, 28, 0.52) 100%)",
+          backdropFilter: "blur(32px) saturate(210%) contrast(106%)",
+          WebkitBackdropFilter: "blur(32px) saturate(210%) contrast(106%)",
+          border: "1px solid rgba(255, 255, 255, 0.22)",
           boxShadow: scrolled
-            ? "inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.45), inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.4), 0 20px 48px rgba(0, 0, 0, 0.65), 0 0 30px rgba(225, 29, 72, 0.18)"
-            : "inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.52), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.3), 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 26px rgba(72, 156, 216, 0.16)",
+            ? "inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.5)"
+            : "inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25), 0 12px 32px rgba(0, 0, 0, 0.38)",
           zIndex: 52,
         }}
       >

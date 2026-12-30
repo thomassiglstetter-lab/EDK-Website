@@ -6,6 +6,13 @@ import { Clock, MapPin, Users, Trophy, Shield, ChevronRight, ArrowRight } from "
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import teamsData from "@/data/teams.json";
 
+export interface TrainingSession {
+  day: string;
+  time: string;
+  hallName: string;
+  hallId?: string;
+}
+
 export interface Team {
   id: string;
   slug: string;
@@ -14,12 +21,29 @@ export interface Team {
   trainer: string;
   trainingTimes: string;
   trainingLocation: string;
+  trainingSchedule?: TrainingSession[];
   category: string;
   accentType: "crimson" | "azure";
   image?: string;
   showImage?: boolean;
   portrait?: string;
   goals?: string;
+}
+
+function getTeamHalls(team: Team): string {
+  const uniqueHalls: string[] = [];
+  if (Array.isArray(team.trainingSchedule) && team.trainingSchedule.length > 0) {
+    for (const session of team.trainingSchedule) {
+      const name = session?.hallName?.trim();
+      if (name && !uniqueHalls.includes(name)) {
+        uniqueHalls.push(name);
+      }
+    }
+  }
+  if (uniqueHalls.length > 0) {
+    return uniqueHalls.join(" & ");
+  }
+  return team.trainingLocation || "";
 }
 
 const categories = ["Alle", "Herren", "Damen", "Jugend männlich", "Jugend weiblich", "Kinderhandball"];
@@ -94,80 +118,42 @@ export default function TeamsSection() {
         }}
       >
         <div style={{ maxWidth: "640px" }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              color: "var(--color-crimson-bright)",
-              fontSize: "0.82rem",
-              fontWeight: 600,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: "14px",
-            }}
-          >
-            <Users size={15} />
-            <span>Unsere Mannschaften ({teams.length})</span>
-          </div>
-
           <h2
             style={{
-              fontSize: "clamp(2.2rem, 3.8vw, 3rem)",
+              fontSize: "clamp(2rem, 3.5vw, 2.75rem)",
               fontWeight: 700,
-              lineHeight: 1.1,
+              lineHeight: 1.15,
               color: "#FFFFFF",
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.025em",
             }}
           >
-            Teams &amp; Trainingszeiten.
+            Mannschaften &amp; Spielklassen
           </h2>
-          <p style={{ color: "#94A3B8", fontSize: "1rem", marginTop: "12px", lineHeight: 1.6 }}>
+          <p style={{ color: "#94A3B8", fontSize: "1rem", marginTop: "10px", lineHeight: 1.6 }}>
             Wähle eine Mannschaft aus, um Details wie Mannschaftsporträt, aktuelle Tabelle, Spielplan, Ergebnisse und Trainer-Kontakte zu sehen.
           </p>
         </div>
 
-        {/* Category Tabs */}
+        {/* Apple Segmented Category Tabs */}
         <div
-          className="teams-category-tabs touch-scroll-x"
+          className="apple-segmented-control touch-scroll-x"
+          role="tablist"
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            background: "rgba(13, 17, 26, 0.8)",
-            padding: "4px",
-            borderRadius: "var(--radius-full)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
             overflowX: "auto",
             WebkitOverflowScrolling: "touch",
-            overscrollBehaviorX: "contain",
             maxWidth: "100%",
           }}
         >
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
-            const isCrimsonCat = cat === "Herren" || cat === "Jugend männlich";
             return (
               <button
                 key={cat}
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setActiveCategory(cat)}
+                className={`apple-segmented-item ${isActive ? "is-active" : ""}`}
                 style={{
-                  padding: "8px 16px",
-                  borderRadius: "var(--radius-full)",
-                  border: "none",
-                  background: isActive
-                    ? cat === "Alle"
-                      ? "linear-gradient(135deg, var(--color-crimson) 0%, var(--color-azure) 100%)"
-                      : isCrimsonCat
-                      ? "var(--color-crimson)"
-                      : "var(--color-azure)"
-                    : "transparent",
-                  color: isActive ? "#FFFFFF" : "#CBD5E1",
-                  fontFamily: "var(--font-display)",
-                  fontSize: "0.8rem",
-                  fontWeight: isActive ? 600 : 500,
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
                   whiteSpace: "nowrap",
                   flexShrink: 0,
                 }}
@@ -273,63 +259,117 @@ export default function TeamsSection() {
                 </div>
               </Link>
 
-              {/* Miniature Team Image (if enabled) */}
-              {team.showImage !== false && (team.image || team.slug) && (
-                <Link
-                  href={`/teams/${team.slug || team.id}`}
-                  style={{
-                    position: "relative",
-                    borderRadius: "10px",
-                    overflow: "hidden",
-                    aspectRatio: "16 / 9",
-                    background: "rgba(0, 0, 0, 0.4)",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
-                    display: "block",
-                    boxShadow: "0 6px 16px rgba(0, 0, 0, 0.35)",
-                    textDecoration: "none",
-                  }}
-                >
-                  <img
-                    src={team.image || `/teams/${team.slug}.jpg`}
-                    alt={`Mannschaft ${team.name}`}
+              {/* Miniature Team Image or Club Crest Fallback */}
+              {(() => {
+                const hasValidPhoto =
+                  team.showImage !== false &&
+                  Boolean(team.image && typeof team.image === "string" && team.image.trim() !== "");
+
+                return (
+                  <Link
+                    href={`/teams/${team.slug || team.id}`}
                     style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      display: "block",
-                      transition: "transform 0.35s ease",
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.03)")}
-                    onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      background: "linear-gradient(to top, rgba(8, 11, 16, 0.75) 0%, transparent 45%)",
-                      pointerEvents: "none",
-                    }}
-                  />
-                  <div
-                    style={{
-                      position: "absolute",
-                      bottom: "8px",
-                      left: "12px",
-                      right: "12px",
+                      position: "relative",
+                      borderRadius: "10px",
+                      overflow: "hidden",
+                      aspectRatio: "16 / 9",
+                      background: hasValidPhoto
+                        ? "rgba(0, 0, 0, 0.4)"
+                        : "linear-gradient(145deg, rgba(20, 27, 44, 0.9) 0%, rgba(9, 13, 20, 0.95) 100%)",
+                      border: "1px solid rgba(255, 255, 255, 0.08)",
                       display: "flex",
                       alignItems: "center",
-                      justifyContent: "space-between",
-                      color: "#FFFFFF",
-                      fontSize: "0.74rem",
-                      fontWeight: 600,
-                      textShadow: "0 1px 4px rgba(0,0,0,0.9)",
+                      justifyContent: "center",
+                      boxShadow: "0 6px 16px rgba(0, 0, 0, 0.35)",
+                      textDecoration: "none",
                     }}
                   >
-                    <span>Kader 2026/27</span>
-                    <span style={{ color: accentBright, fontSize: "0.72rem" }}>Details &amp; Tabelle &rarr;</span>
-                  </div>
-                </Link>
-              )}
+                    {hasValidPhoto ? (
+                      <img
+                        src={team.image}
+                        alt={`Mannschaft ${team.name}`}
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          target.onerror = null;
+                          target.src = "/logo-dark-hd.png";
+                          target.style.objectFit = "contain";
+                          target.style.padding = "24px";
+                          target.style.opacity = "0.75";
+                        }}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          display: "block",
+                          transition: "transform 0.35s ease",
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.03)")}
+                        onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          padding: "20px",
+                          position: "relative",
+                          transition: "transform 0.3s ease",
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.03)")}
+                        onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+                      >
+                        <img
+                          src="/logo-dark-hd.png"
+                          alt="Eintracht Dachau-Karlsfeld"
+                          style={{
+                            maxHeight: "72px",
+                            maxWidth: "115px",
+                            objectFit: "contain",
+                            opacity: 0.82,
+                            filter: "drop-shadow(0 4px 14px rgba(0, 0, 0, 0.7))",
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    <div
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        background: hasValidPhoto
+                          ? "linear-gradient(to top, rgba(8, 11, 16, 0.75) 0%, transparent 45%)"
+                          : "linear-gradient(to top, rgba(8, 11, 16, 0.65) 0%, transparent 50%)",
+                        pointerEvents: "none",
+                      }}
+                    />
+
+                    <div
+                      style={{
+                        position: "absolute",
+                        bottom: "8px",
+                        left: "12px",
+                        right: "12px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: hasValidPhoto ? "space-between" : "flex-end",
+                        color: "#FFFFFF",
+                        fontSize: "0.74rem",
+                        fontWeight: 600,
+                        textShadow: "0 1px 4px rgba(0,0,0,0.9)",
+                      }}
+                    >
+                      {hasValidPhoto && <span>Kader 2026/27</span>}
+                      <span style={{ color: accentBright, fontSize: "0.72rem" }}>
+                        Details &amp; Tabelle &rarr;
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })()}
 
               {/* Team Details Box */}
               <div
@@ -375,14 +415,15 @@ export default function TeamsSection() {
                 <div
                   style={{
                     display: "flex",
-                    alignItems: "center",
+                    alignItems: "flex-start",
                     gap: "10px",
                     fontSize: "0.86rem",
                     color: "#CBD5E1",
+                    lineHeight: 1.45,
                   }}
                 >
-                  <MapPin size={14} color="#94A3B8" style={{ flexShrink: 0 }} />
-                  <span>{team.trainingLocation}</span>
+                  <MapPin size={14} color="#94A3B8" style={{ flexShrink: 0, marginTop: "3px" }} />
+                  <span>{getTeamHalls(team)}</span>
                 </div>
               </div>
 
