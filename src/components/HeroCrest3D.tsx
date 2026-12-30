@@ -223,12 +223,21 @@ export default function HeroCrest3D() {
 
     window.addEventListener("mousemove", handleMouseMove);
 
-    // 9. Resize Handling
+    // 9. Resize Handling (always fit full crest width & height on narrow mobile screens)
     const handleResize = () => {
       if (!container) return;
-      const w = container.clientWidth || 500;
-      const h = container.clientHeight || 480;
-      camera.aspect = w / h;
+      const w = container.clientWidth || 320;
+      const h = container.clientHeight || 260;
+      const aspect = Math.max(0.4, w / Math.max(1, h));
+      camera.aspect = aspect;
+
+      const vFovRad = (camera.fov * Math.PI) / 180;
+      const halfTanV = Math.tan(vFovRad / 2);
+      // Crest incl. bevel, shadow & gentle rotation ≈ 2.65w x 2.05h (add comfortable padding)
+      const distForWidth = 1.5 / (halfTanV * aspect);
+      const distForHeight = 1.22 / halfTanV;
+      camera.position.z = Math.max(4.35, distForWidth, distForHeight);
+
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -297,19 +306,7 @@ export default function HeroCrest3D() {
 
   if (hasWebGLError) {
     return (
-      <div
-        style={{
-          position: "relative",
-          width: "100%",
-          maxWidth: "540px",
-          height: "480px",
-          minHeight: "480px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          pointerEvents: "auto",
-        }}
-      >
+      <div className="hero-crest-container">
         <img
           src="/logo-dark-hd.png"
           alt="Eintracht Dachau-Karlsfeld Wappen"
@@ -317,27 +314,33 @@ export default function HeroCrest3D() {
             maxWidth: "340px",
             width: "82%",
             height: "auto",
+            objectFit: "contain",
             filter: "drop-shadow(0 20px 48px rgba(0, 0, 0, 0.8))",
           }}
         />
+        <style jsx>{`
+          .hero-crest-container {
+            position: relative;
+            width: 100%;
+            max-width: 540px;
+            height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+          }
+          @media (max-width: 640px) {
+            .hero-crest-container {
+              height: 250px;
+            }
+          }
+        `}</style>
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        maxWidth: "540px",
-        height: "480px",
-        minHeight: "480px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        pointerEvents: "auto",
-      }}
-    >
+    <div className="hero-crest-container">
       <div
         ref={mountRef}
         style={{
@@ -348,6 +351,23 @@ export default function HeroCrest3D() {
           transition: "opacity 0.4s ease",
         }}
       />
+      <style jsx>{`
+        .hero-crest-container {
+          position: relative;
+          width: 100%;
+          max-width: 540px;
+          height: 480px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: auto;
+        }
+        @media (max-width: 640px) {
+          .hero-crest-container {
+            height: 250px;
+          }
+        }
+      `}</style>
     </div>
   );
 }

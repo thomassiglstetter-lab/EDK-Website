@@ -434,8 +434,11 @@ export default function HeroContent() {
             margin-bottom: 22px !important;
           }
           .hero-crest-stage {
-            min-height: 210px !important;
-            max-height: 240px !important;
+            min-height: 250px !important;
+            max-height: none !important;
+            width: 100% !important;
+            display: flex !important;
+            justify-content: center !important;
           }
         }
 
