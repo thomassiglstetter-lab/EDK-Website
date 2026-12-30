@@ -14,6 +14,16 @@ export default function HeroCrest3D() {
     const container = mountRef.current;
     if (!container) return;
 
+    // On mobile / iOS Safari (especially Low Power Mode), avoid a heavy second WebGL context
+    // that triggers "A problem repeatedly occurred" tab crashes. Render crisp HD crest instead.
+    const isMobileOrIOS =
+      window.matchMedia("(max-width: 768px)").matches ||
+      /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobileOrIOS) {
+      setHasWebGLError(true);
+      return;
+    }
+
     // Test WebGL availability before attempting initialization
     const testCanvas = document.createElement("canvas");
     const gl = testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl");
@@ -136,10 +146,10 @@ export default function HeroCrest3D() {
     }
     faceGeo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
 
-    // High-Resolution Texture Rasterization (Offscreen Canvas 2048x1424)
+    // High-Resolution Texture Rasterization (1024x712 saves 4x GPU RAM while staying razor-sharp)
     const canvas = document.createElement("canvas");
-    canvas.width = 2048;
-    canvas.height = 1424;
+    canvas.width = 1024;
+    canvas.height = 712;
     const ctx = canvas.getContext("2d");
 
     const faceMat = new THREE.MeshStandardMaterial({
@@ -283,12 +293,20 @@ export default function HeroCrest3D() {
 
     animate();
 
+    // Guard against WebGL context loss (gracefully fall back to static HD crest)
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      setHasWebGLError(true);
+    };
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
+
     // 11. Cleanup
     return () => {
       cancelAnimationFrame(animationId);
       ro.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
       if (renderer) {
+        renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
         if (renderer.domElement.parentElement === container) {
           container.removeChild(renderer.domElement);
         }
@@ -314,8 +332,9 @@ export default function HeroCrest3D() {
             maxWidth: "340px",
             width: "82%",
             height: "auto",
+            maxHeight: "100%",
             objectFit: "contain",
-            filter: "drop-shadow(0 20px 48px rgba(0, 0, 0, 0.8))",
+            filter: "drop-shadow(0 16px 36px rgba(0, 0, 0, 0.75))",
           }}
         />
         <style jsx>{`

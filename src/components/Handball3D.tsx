@@ -10,6 +10,12 @@ export default function Handball3D() {
     const container = mountRef.current;
     if (!container) return;
 
+    // Skip heavy 5,000-particle WebGL background on mobile / iOS Safari to prevent WebKit tab crashes
+    const isMobileOrIOS =
+      window.matchMedia("(max-width: 768px)").matches ||
+      /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobileOrIOS) return;
+
     // 1. Three.js Scene, Camera & Transparent Renderer
     let renderer: THREE.WebGLRenderer;
     try {
@@ -24,7 +30,7 @@ export default function Handball3D() {
         failIfMajorPerformanceCaveat: false,
       });
       renderer.setSize(container.clientWidth, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setClearColor(0x000000, 0);
       container.appendChild(renderer.domElement);
     } catch (e) {

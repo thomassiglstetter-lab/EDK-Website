@@ -43,7 +43,7 @@ export default function GeometricTriangles() {
     let animId: number;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = width <= 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
     let targetScrollY = window.scrollY;
     let currentScrollY = window.scrollY;
@@ -62,7 +62,7 @@ export default function GeometricTriangles() {
     const handleResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = width <= 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = width + "px";
